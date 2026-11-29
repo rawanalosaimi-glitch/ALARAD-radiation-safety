@@ -1,0 +1,209 @@
+openapi: 3.1.0
+info:
+  title: ALARAD Hardware Ingestion API
+  version: "1.1.0"
+  description: >
+    PROPOSED contract only. No implementation of this API exists yet — this
+    file defines the contract a future backend must satisfy, and the
+    contract the virtual hardware emulator (hardware/emulator/) already
+    exercises against a mock local server for testing. Nothing here is
+    deployed. See Google Drive, الاختراع → "Phase 1 - Software Foundation",
+    for the architecture decision document and cost estimate this would
+    require to actually host.
+servers:
+  - url: https://api.alarad-hw.example.com/v1
+    description: Placeholder — no real host exists yet.
+
+paths:
+  /devices/{deviceId}/bind:
+    post:
+      summary: Bind a device to an employee for the current shift
+      operationId: bindDevice
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [employee_id, facility_id, shift]
+              properties:
+                employee_id: { type: string }
+                facility_id: { type: string }
+                shift: { type: string }
+      responses:
+        '200':
+          description: Binding confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BindingConfirmation'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: Device already bound to a different employee for an overlapping shift.
+
+  /devices/{deviceId}/heartbeat:
+    post:
+      summary: Lightweight liveness signal, independent of readings
+      operationId: sendHeartbeat
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [timestamp_utc, battery_pct, connectivity_state]
+              properties:
+                timestamp_utc: { type: string, format: date-time }
+                battery_pct: { type: integer, minimum: 0, maximum: 100 }
+                connectivity_state: { enum: [online, offline_buffering] }
+      responses:
+        '204': { description: Heartbeat acknowledged, no content. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /facilities/{facilityId}/readings:
+    post:
+      summary: Ingest one reading
+      operationId: ingestReading
+      parameters:
+        - $ref: '#/components/parameters/FacilityId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schema/alarad-reading.schema.json'
+      responses:
+        '202':
+          description: >
+            Accepted for processing. 202, not 200/201 — ingestion is
+            asynchronous; validation failures are reported here, but
+            downstream dose-accumulation/alerting is not guaranteed
+            complete by the time this responds.
+        '400':
+          description: Schema validation failed (see Data Rules doc for exact reasons: duplicate sequence_number with differing payload, non-UTC timestamp, real-mode payload with a null dose field, etc.).
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: Exact duplicate (device_id + sequence_number + identical payload) — safe to ignore, already stored once.
+    get:
+      summary: Retrieve stored readings for a facility
+      operationId: listReadings
+      parameters:
+        - $ref: '#/components/parameters/FacilityId'
+        - name: employeeId
+          in: query
+          schema: { type: string }
+        - name: deviceId
+          in: query
+          schema: { type: string }
+        - name: since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: until
+          in: query
+          schema: { type: string, format: date-time }
+        - name: dataSource
+          in: query
+          description: Defaults to "real" — callers must explicitly ask for "simulated" to see test data; the two must never be mixed in a single response unless explicitly requested.
+          schema: { enum: [real, simulated] }
+      responses:
+        '200':
+          description: A page of readings.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '../schema/alarad-reading.schema.json'
+                  next_page_token: { type: [string, "null"] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /devices/{deviceId}/alerts:
+    get:
+      summary: Poll for undelivered alerts (fallback to a push channel — see Hardware Integration Specification §4)
+      operationId: pollAlerts
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '200':
+          description: Zero or more pending alerts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alert'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /devices/{deviceId}/alerts/{alertId}/ack:
+    post:
+      summary: Confirm an alert was delivered and the vibration fired
+      operationId: ackAlert
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+        - name: alertId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ack_timestamp_utc]
+              properties:
+                ack_timestamp_utc: { type: string, format: date-time }
+      responses:
+        '204': { description: Acknowledged. }
+        '404': { description: Unknown alert id for this device. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  parameters:
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      schema: { type: string, pattern: "^ALARAD-DSM-[0-9]{4,}$" }
+    FacilityId:
+      name: facilityId
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    Unauthorized:
+      description: Missing or invalid device signature/token.
+  schemas:
+    BindingConfirmation:
+      type: object
+      properties:
+        device_id: { type: string }
+        employee_id: { type: string }
+        bound_at_utc: { type: string, format: date-time }
+    Alert:
+      type: object
+      required: [alert_id, level, vibration_pattern, message_short]
+      properties:
+        alert_id: { type: string }
+        level: { enum: [critical, warning, info] }
+        vibration_pattern: { type: string }
+        message_short: { type: string, maxLength: 60 }
+  securitySchemes:
+    deviceHmac:
+      type: apiKey
+      in: header
+      name: X-Device-Signature
+      description: HMAC signature of the request body, keyed by the per-device secret issued at provisioning. See Hardware Integration Specification §3.
+
+security:
+  - deviceHmac: []

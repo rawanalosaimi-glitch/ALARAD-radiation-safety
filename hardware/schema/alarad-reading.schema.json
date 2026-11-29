@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alarad.example.com/schema/alarad-reading.schema.json",
+  "title": "ALARAD Hardware Reading",
+  "description": "The single reading payload a watch/companion app sends to the ALARAD ingestion API. Version 1.1 — matches the Hardware Integration Specification v1.1 and ALARAD Hardware Developer Requirements v1.1 documents in Google Drive, folder الاختراع. This schema is the single source of truth; the Drive documents reproduce it for readability, not the reverse.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "device_id",
+    "employee_id",
+    "facility_id",
+    "shift",
+    "sequence_number",
+    "timestamp_utc",
+    "device_timestamp_utc",
+    "data_source",
+    "readings",
+    "sensor_status",
+    "device_status"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.1" },
+    "device_id": {
+      "type": "string",
+      "pattern": "^ALARAD-DSM-[0-9]{4,}$",
+      "description": "Matches the device-id format already used by DEVICE_BINDINGS_BY_FACILITY in src/infrastructure/mockRepository.js."
+    },
+    "employee_id": { "type": "string", "minLength": 1 },
+    "facility_id": { "type": "string", "minLength": 1 },
+    "shift": { "type": "string", "minLength": 1 },
+    "sequence_number": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonically increasing per device while powered on. MAY reset to a lower value after a device reboot — see the Data Rules document for how the server must handle that case (it is NOT automatically a replay attack)."
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Server-observed receipt time is NOT this field; this is the time the gateway/app forwarded the reading. Must be UTC with a 'Z' suffix."
+    },
+    "device_timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The watch's own claimed time of measurement. The server compares this against its own receipt time to detect delayed/stale readings — never trust this field alone."
+    },
+    "data_source": { "enum": ["real", "simulated"] },
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dose_rate_uSv_h",
+        "cumulative_dose_mSv",
+        "raw_counts",
+        "heart_rate_bpm",
+        "respiratory_rate_bpm",
+        "location"
+      ],
+      "properties": {
+        "dose_rate_uSv_h": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Hp(10) personal dose equivalent rate, per IEC 61526. NOT ambient H*(10). Null only when data_source is simulated and the field is intentionally absent; must be a number whenever data_source is real (enforced below)."
+        },
+        "cumulative_dose_mSv": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Device's own on-device running total, for local display only. The server independently recomputes the authoritative cumulative dose from the accepted-reading stream; see Data Rules doc. Same real-mode non-null rule as dose_rate_uSv_h."
+        },
+        "raw_counts": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Raw detector counts before conversion to dose, only when the sensor exposes this. Null if unavailable."
+        },
+        "heart_rate_bpm": { "type": ["number", "null"], "minimum": 0 },
+        "respiratory_rate_bpm": { "type": ["number", "null"], "minimum": 0 },
+        "location": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["room", "method"],
+          "properties": {
+            "room": { "type": "string", "minLength": 1 },
+            "method": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "sensor_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calibration_status", "calibration_due_date", "fault_code"],
+      "properties": {
+        "calibration_status": { "enum": ["calibrated", "overdue", "unknown"] },
+        "calibration_due_date": { "type": ["string", "null"], "format": "date" },
+        "fault_code": {
+          "enum": [null, "missing", "invalid", "frozen", "delayed", "saturated", "sensor_disconnected"]
+        }
+      }
+    },
+    "device_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["battery_pct", "firmware_version", "signal_quality", "connectivity_state"],
+      "properties": {
+        "battery_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "firmware_version": { "type": "string", "minLength": 1 },
+        "signal_quality": { "enum": ["good", "fair", "poor", "unknown"] },
+        "connectivity_state": { "enum": ["online", "offline_buffering"] }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "data_source": { "const": "real" } } },
+      "then": {
+        "properties": {
+          "readings": {
+            "required": ["dose_rate_uSv_h", "cumulative_dose_mSv"],
+            "properties": {
+              "dose_rate_uSv_h": { "type": "number" },
+              "cumulative_dose_mSv": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
