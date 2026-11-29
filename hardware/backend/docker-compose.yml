@@ -1,0 +1,31 @@
+# ALARAD Hardware — Phase 2 local backend. PostgreSQL only; the FastAPI app
+# itself runs with `uvicorn` directly on the host (see README.md) so you can
+# edit code without rebuilding an image.
+#
+# NOTE ON THIS SANDBOXED DEVELOPMENT SESSION: the Docker daemon could not be
+# started inside the sandbox this was built in (nested-container permission
+# restrictions, not a project limitation) — see "02 - How This Was Verified"
+# in the Phase 2 Drive folder. This file is the real, intended way to run
+# Postgres on a normal development machine; it was not exercised by `docker
+# compose up` in this session. A local, non-Docker PostgreSQL 16 install was
+# used instead to actually run and verify the backend end-to-end.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: alarad_app
+      POSTGRES_PASSWORD: alarad_local_dev_only
+      POSTGRES_DB: alarad_hardware
+    ports:
+      - "5432:5432"
+    volumes:
+      - alarad_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alarad_app -d alarad_hardware"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  alarad_pg_data:

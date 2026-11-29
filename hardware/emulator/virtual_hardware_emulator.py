@@ -28,6 +28,8 @@ Usage:
   python3 virtual_hardware_emulator.py --count 5 --target http://localhost:8000/v1/facilities/HOSP-A/readings
 """
 import argparse
+import hashlib
+import hmac
 import json
 import random
 import sys
@@ -122,14 +124,26 @@ def validate_locally(payload: dict) -> list:
     return errors
 
 
-def send(payload: dict, target: str) -> None:
+def send(payload: dict, target: str, secret: str = None) -> tuple:
+    """Returns (status_code_or_None, response_body_text_or_error)."""
     body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(target, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    headers = {"Content-Type": "application/json"}
+    if secret:
+        signature = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+        headers["X-Device-Signature"] = signature
+    req = urllib.request.Request(target, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
-            print(f"  -> POST {target} : HTTP {resp.status}", file=sys.stderr)
+            text = resp.read().decode("utf-8")
+            print(f"  -> POST {target} : HTTP {resp.status} {text}", file=sys.stderr)
+            return resp.status, text
+    except urllib.error.HTTPError as exc:
+        text = exc.read().decode("utf-8")
+        print(f"  -> POST {target} : HTTP {exc.code} {text}", file=sys.stderr)
+        return exc.code, text
     except Exception as exc:  # local dev convenience only
         print(f"  -> POST {target} FAILED: {exc}", file=sys.stderr)
+        return None, str(exc)
 
 
 def main():
@@ -145,6 +159,8 @@ def main():
     parser.add_argument("--out", type=str, default=None, help="Append JSON Lines to this file instead of / in addition to stdout.")
     parser.add_argument("--target", type=str, default=None,
                          help="If set, POST each reading here. NEVER point this at a production endpoint with real employee data.")
+    parser.add_argument("--secret", type=str, default=None,
+                         help="Device HMAC secret (from the /bind response) to sign each POST with X-Device-Signature. Required by the Phase 2 backend.")
     args = parser.parse_args()
 
     if args.target:
@@ -173,7 +189,7 @@ def main():
         if errors:
             print(f"  !! schema validation errors (expected for fault={args.fault}): {errors}", file=sys.stderr)
         if args.target:
-            send(payload, args.target)
+            send(payload, args.target, args.secret)
         if args.interval:
             time.sleep(args.interval)
 

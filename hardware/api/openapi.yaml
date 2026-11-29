@@ -19,6 +19,8 @@ paths:
     post:
       summary: Bind a device to an employee for the current shift
       operationId: bindDevice
+      security:
+        - adminKey: []
       parameters:
         - $ref: '#/components/parameters/DeviceId'
       requestBody:
@@ -33,6 +35,15 @@ paths:
                 employee_id: { type: string }
                 facility_id: { type: string }
                 shift: { type: string }
+                device_class:
+                  enum: [real, simulated]
+                  default: simulated
+                  description: >
+                    Phase 2 addition beyond the v1.1 contract — this is the
+                    server-side registry decision described in Phase 1 doc
+                    "06 - Test vs Real Environment Separation Design". A
+                    reading's own data_source must match this value or it
+                    is rejected; the client's claim is never trusted alone.
       responses:
         '200':
           description: Binding confirmed.
@@ -127,6 +138,37 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /devices/{deviceId}/alerts:
+    post:
+      summary: >
+        Manually create an alert for a device (Phase 2 addition — not in the
+        original v1.1 contract). No prediction/forecast engine is wired up
+        in this phase (deliberately, per the constraint not to activate
+        unverified clinical thresholds), so this is the only way to exercise
+        the alert-delivery pipeline end to end for now. See the Phase 2
+        completion report for why this was added.
+      operationId: createAlertManual
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [level, vibration_pattern, message_short]
+              properties:
+                level: { enum: [critical, warning, info] }
+                vibration_pattern: { type: string }
+                message_short: { type: string, maxLength: 60 }
+      responses:
+        '201':
+          description: Alert created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '401': { $ref: '#/components/responses/Unauthorized' }
     get:
       summary: Poll for undelivered alerts (fallback to a push channel — see Hardware Integration Specification §4)
       operationId: pollAlerts
@@ -204,6 +246,15 @@ components:
       in: header
       name: X-Device-Signature
       description: HMAC signature of the request body, keyed by the per-device secret issued at provisioning. See Hardware Integration Specification §3.
+    adminKey:
+      type: apiKey
+      in: header
+      name: X-Admin-Key
+      description: >
+        Phase 2 prototype-only admin key, static and shared, used solely to
+        gate device provisioning (/bind) on this local prototype. Documented
+        as a known limitation to harden (real admin accounts/roles) before
+        any production use — see the Phase 2 completion report.
 
 security:
   - deviceHmac: []
