@@ -11,11 +11,11 @@ def sign(secret: str, body_dict: dict) -> tuple:
 
 
 def bind_device(client, admin_token, device_id, employee_id="ST-01", facility_id="HOSP-A",
-                 shift="Day", device_class="simulated"):
+                 shift_id="HOSP-A-DAY", device_class="simulated"):
     resp = client.post(
         f"/v1/devices/{device_id}/bind",
         headers={"Authorization": f"Bearer {admin_token}"},
-        json={"employee_id": employee_id, "facility_id": facility_id, "shift": shift, "device_class": device_class},
+        json={"employee_id": employee_id, "facility_id": facility_id, "shift_id": shift_id, "device_class": device_class},
     )
     assert resp.status_code == 200, resp.text
     return resp.json()["hmac_secret"]
@@ -25,13 +25,13 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def make_reading(device_id, employee_id, facility_id, shift, seq, data_source="simulated",
+def make_reading(device_id, employee_id, facility_id, shift_id, seq, data_source="simulated",
                   dose_rate=190.0, fault_code=None, device_timestamp_utc=None, timestamp_utc=None):
     ts = timestamp_utc or now_iso()
     dts = device_timestamp_utc or ts
     return {
-        "schema_version": "1.1", "device_id": device_id, "employee_id": employee_id,
-        "facility_id": facility_id, "shift": shift, "sequence_number": seq,
+        "schema_version": "1.2", "device_id": device_id, "employee_id": employee_id,
+        "facility_id": facility_id, "shift_id": shift_id, "sequence_number": seq,
         "timestamp_utc": ts, "device_timestamp_utc": dts, "data_source": data_source,
         "readings": {
             "dose_rate_uSv_h": dose_rate, "cumulative_dose_mSv": 0.0, "raw_counts": None,
@@ -52,3 +52,10 @@ def device_request(client, method, path, secret, body_dict):
     body, sig = sign(secret, body_dict)
     return client.request(method, path, content=body,
                            headers={"Content-Type": "application/json", "X-Device-Signature": sig})
+
+
+def get_readings(client, admin_token, facility_id, **params):
+    """Phase 4 §4: GET /readings now requires admin/rso auth — this wraps
+    that so test call sites read the same as before, just with a token."""
+    return client.get(f"/v1/facilities/{facility_id}/readings", params=params,
+                       headers={"Authorization": f"Bearer {admin_token}"})

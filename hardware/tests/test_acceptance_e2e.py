@@ -39,7 +39,7 @@ SCREENSHOT_DIR.mkdir(exist_ok=True)
 FACILITY_ID = "HOSP-A"
 DEVICE_ID = "ALARAD-DSM-7001"  # must match the schema's ^ALARAD-DSM-[0-9]{4,}$ pattern
 EMPLOYEE_ID = "ST-ACCEPT-01"
-SHIFT = "Day"
+SHIFT_ID = "HOSP-A-DAY"  # Phase 4 §1: a structured shift_id, registered below — no free text any more
 
 failures = []
 
@@ -83,10 +83,17 @@ def main():
     check("Admin login", status == 200, f"HTTP {status}")
     admin_token = body["access_token"]
 
+    # --- Step 1b: register the structured shift this device will use (Phase 4 §1) ---
+    status, body = http_json("POST", f"{BACKEND_URL}/v1/facilities/{FACILITY_ID}/shifts",
+                              headers={"Authorization": f"Bearer {admin_token}", "Content-Type": "application/json"},
+                              body={"shift_id": SHIFT_ID, "label": "Day", "start_time_local": "07:00:00",
+                                    "end_time_local": "15:00:00", "timezone_name": "Asia/Riyadh"})
+    check("Shift registered", status == 201, f"HTTP {status}: {body}")
+
     # --- Step 2: bind the acceptance-test device fresh ---
     status, body = http_json("POST", f"{BACKEND_URL}/v1/devices/{DEVICE_ID}/bind",
                               headers={"Authorization": f"Bearer {admin_token}", "Content-Type": "application/json"},
-                              body={"employee_id": EMPLOYEE_ID, "facility_id": FACILITY_ID, "shift": SHIFT, "device_class": "simulated"})
+                              body={"employee_id": EMPLOYEE_ID, "facility_id": FACILITY_ID, "shift_id": SHIFT_ID, "device_class": "simulated"})
     check("Device bind", status == 200, f"HTTP {status}: {body}")
     secret = body["hmac_secret"]
 
@@ -94,7 +101,7 @@ def main():
     emulator = REPO_ROOT / "hardware" / "emulator" / "virtual_hardware_emulator.py"
     result = subprocess.run(
         [sys.executable, str(emulator), "--count", "5", "--device-id", DEVICE_ID,
-         "--employee-id", EMPLOYEE_ID, "--facility-id", FACILITY_ID, "--shift", SHIFT,
+         "--employee-id", EMPLOYEE_ID, "--facility-id", FACILITY_ID, "--shift-id", SHIFT_ID,
          "--target", f"{BACKEND_URL}/v1/facilities/{FACILITY_ID}/readings", "--secret", secret],
         capture_output=True, text=True, timeout=30,
     )

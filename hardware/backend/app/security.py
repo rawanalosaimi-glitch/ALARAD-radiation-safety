@@ -61,9 +61,15 @@ def verify_password(plaintext: str, password_hash: str) -> bool:
     return bcrypt.checkpw(plaintext.encode("utf-8"), password_hash.encode("utf-8"))
 
 
-def issue_jwt(username: str, role: str) -> dict:
+def issue_jwt(username: str, role: str, facility_scope: str = None) -> dict:
+    """facility_scope is carried as a JWT claim (Phase 4 §4) so every
+    request can be checked against it server-side without a DB round trip
+    per request; it is still the AdminUser row, not the token, that is the
+    source of truth — a token only ever reflects what the row said at
+    login time, and expires within JWT_EXPIRY_SECONDS regardless."""
     now = int(time.time())
-    payload = {"sub": username, "role": role, "iat": now, "exp": now + config.JWT_EXPIRY_SECONDS}
+    payload = {"sub": username, "role": role, "facility_scope": facility_scope,
+               "iat": now, "exp": now + config.JWT_EXPIRY_SECONDS}
     token = jwt.encode(payload, config.JWT_SECRET_KEY, algorithm="HS256")
     return {"access_token": token, "role": role, "expires_at": datetime.fromtimestamp(payload["exp"], tz=timezone.utc).isoformat()}
 

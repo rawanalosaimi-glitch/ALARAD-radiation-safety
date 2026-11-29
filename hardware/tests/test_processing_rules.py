@@ -34,11 +34,11 @@ except ImportError:
 
 def sample_payload(**overrides):
     base = {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "device_id": "ALARAD-DSM-9001",
         "employee_id": "ST-04",
         "facility_id": "HOSP-A",
-        "shift": "Day — 07:00-15:00",
+        "shift_id": "HOSP-A-DAY",
         "sequence_number": 10,
         "timestamp_utc": "2026-11-29T07:14:32Z",
         "device_timestamp_utc": "2026-11-29T07:14:30Z",

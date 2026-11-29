@@ -24,6 +24,19 @@ and the separate `alarad-med` research repository).
   screenshotted proof of the full chain: Virtual Hardware Emulator →
   Backend → Database → Dashboard → Alert → Virtual Hardware Emulator →
   Acknowledgment.
+- **Phase 4 (Cloud Deployment Preparation & Remote Integration):**
+  production-readiness hardening only — nothing in this phase is actually
+  deployed or publicly reachable. Structured `shift_id` registry
+  (replaces Phase 2.1's fragile free-text shift), a hard fail-fast on
+  insecure/missing production secrets, HMAC key rotation, RBAC facility
+  isolation, login rate-limiting/lockout, confirmation that
+  heartbeat/device-status state survives a server restart, a documented
+  (not silently resolved) dose-accounting trade-off for connectivity
+  outages, Alembic database migrations, backup/restore scripts, structured
+  logging, a hosting-options comparison, and deployment files
+  (`render.yaml`, `.env.example`) kept unused pending your approval of a
+  specific hosting provider. See `hardware/backend/README.md`'s "Known
+  limitations and open decisions" and the Phase 4 Google Drive folder.
 
 ## What this phase explicitly does NOT do
 

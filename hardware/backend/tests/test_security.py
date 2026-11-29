@@ -4,20 +4,20 @@ from helpers import bind_device, make_reading, post_reading
 
 def test_wrong_hmac_signature_rejected(client, admin_token):
     bind_device(client, admin_token, "ALARAD-DSM-1001")
-    payload = make_reading("ALARAD-DSM-1001", "ST-01", "HOSP-A", "Day", 1)
+    payload = make_reading("ALARAD-DSM-1001", "ST-01", "HOSP-A", "HOSP-A-DAY", 1)
     resp = post_reading(client, "HOSP-A", "completely-wrong-secret", payload)
     assert resp.status_code == 401
 
 
 def test_unknown_device_rejected(client):
-    payload = make_reading("ALARAD-DSM-9999", "ST-01", "HOSP-A", "Day", 1)
+    payload = make_reading("ALARAD-DSM-9999", "ST-01", "HOSP-A", "HOSP-A-DAY", 1)
     resp = post_reading(client, "HOSP-A", "any-secret", payload)
     assert resp.status_code == 401
 
 
 def test_device_class_mismatch_rejected(client, admin_token):
     secret = bind_device(client, admin_token, "ALARAD-DSM-1002", device_class="simulated")
-    payload = make_reading("ALARAD-DSM-1002", "ST-01", "HOSP-A", "Day", 1, data_source="real")
+    payload = make_reading("ALARAD-DSM-1002", "ST-01", "HOSP-A", "HOSP-A-DAY", 1, data_source="real")
     resp = post_reading(client, "HOSP-A", secret, payload)
     assert resp.status_code == 400
     assert "does not match" in resp.json()["detail"]
@@ -25,7 +25,7 @@ def test_device_class_mismatch_rejected(client, admin_token):
 
 def test_facility_id_path_body_mismatch_rejected(client, admin_token):
     secret = bind_device(client, admin_token, "ALARAD-DSM-1003")
-    payload = make_reading("ALARAD-DSM-1003", "ST-01", "HOSP-B", "Day", 1)  # body says HOSP-B
+    payload = make_reading("ALARAD-DSM-1003", "ST-01", "HOSP-B", "HOSP-A-DAY", 1)  # body says HOSP-B
     resp = post_reading(client, "HOSP-A", secret, payload)  # path says HOSP-A
     assert resp.status_code == 400
 
@@ -34,14 +34,14 @@ def test_facility_id_path_body_mismatch_rejected(client, admin_token):
 
 def test_bind_without_token_rejected(client):
     resp = client.post("/v1/devices/ALARAD-DSM-1004/bind",
-                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift": "Day"})
+                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift_id": "HOSP-A-DAY"})
     assert resp.status_code == 401
 
 
 def test_bind_with_garbage_token_rejected(client):
     resp = client.post("/v1/devices/ALARAD-DSM-1004/bind",
                         headers={"Authorization": "Bearer not-a-real-token"},
-                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift": "Day"})
+                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift_id": "HOSP-A-DAY"})
     assert resp.status_code == 401
 
 
@@ -49,7 +49,7 @@ def test_bind_with_rso_token_rejected_not_admin(client, rso_token):
     """RSO can create alerts but may NOT provision devices."""
     resp = client.post("/v1/devices/ALARAD-DSM-1005/bind",
                         headers={"Authorization": f"Bearer {rso_token}"},
-                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift": "Day"})
+                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift_id": "HOSP-A-DAY"})
     assert resp.status_code == 403
 
 
@@ -90,14 +90,14 @@ def test_impersonation_of_employee_id_rejected(client, admin_token):
     """Phase 2.1 §8: a device bound to ST-01 cannot submit readings claiming
     to be a different employee, even with a perfectly valid signature."""
     secret = bind_device(client, admin_token, "ALARAD-DSM-1008", employee_id="ST-01")
-    payload = make_reading("ALARAD-DSM-1008", "ST-99-IMPOSTOR", "HOSP-A", "Day", 1)
+    payload = make_reading("ALARAD-DSM-1008", "ST-99-IMPOSTOR", "HOSP-A", "HOSP-A-DAY", 1)
     resp = post_reading(client, "HOSP-A", secret, payload)
     assert resp.status_code == 400
     assert "does not match" in resp.json()["detail"]
 
 
 def test_impersonation_of_shift_rejected(client, admin_token):
-    secret = bind_device(client, admin_token, "ALARAD-DSM-1009", shift="Day")
-    payload = make_reading("ALARAD-DSM-1009", "ST-01", "HOSP-A", "Night", 1)  # registered as Day
+    secret = bind_device(client, admin_token, "ALARAD-DSM-1009", shift_id="HOSP-A-DAY")
+    payload = make_reading("ALARAD-DSM-1009", "ST-01", "HOSP-A", "HOSP-A-NIGHT", 1)  # registered as Day
     resp = post_reading(client, "HOSP-A", secret, payload)
     assert resp.status_code == 400

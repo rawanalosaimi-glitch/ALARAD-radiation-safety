@@ -13,7 +13,7 @@ def _auth(token):
 
 def test_device_status_is_online_right_after_a_reading(client, admin_token):
     secret = bind_device(client, admin_token, "ALARAD-DSM-3001")
-    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3001", "ST-01", "HOSP-A", "Day", 1))
+    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3001", "ST-01", "HOSP-A", "HOSP-A-DAY", 1))
     resp = client.get("/v1/facilities/HOSP-A/devices/status", headers=_auth(admin_token))
     row = next(d for d in resp.json() if d["device_id"] == "ALARAD-DSM-3001")
     assert row["connectivity_status"] == "online"
@@ -31,7 +31,7 @@ def test_device_status_reports_sensor_fault_even_while_online(client, admin_toke
     fault must never be hidden behind a healthy connectivity status."""
     secret = bind_device(client, admin_token, "ALARAD-DSM-3002")
     post_reading(client, "HOSP-A", secret,
-                 make_reading("ALARAD-DSM-3002", "ST-01", "HOSP-A", "Day", 1,
+                 make_reading("ALARAD-DSM-3002", "ST-01", "HOSP-A", "HOSP-A-DAY", 1,
                                dose_rate=999999.0, fault_code="saturated"))
     resp = client.get("/v1/facilities/HOSP-A/devices/status", headers=_auth(admin_token))
     row = next(d for d in resp.json() if d["device_id"] == "ALARAD-DSM-3002")
@@ -47,7 +47,7 @@ def test_device_status_goes_offline_after_the_configured_timeout(client, admin_t
     from app.models import Device
 
     secret = bind_device(client, admin_token, "ALARAD-DSM-3003")
-    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3003", "ST-01", "HOSP-A", "Day", 1))
+    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3003", "ST-01", "HOSP-A", "HOSP-A-DAY", 1))
 
     db = SessionLocal()
     device = db.get(Device, "ALARAD-DSM-3003")
@@ -66,7 +66,7 @@ def test_device_status_is_stale_between_the_two_thresholds(client, admin_token):
     from app.models import Device
 
     secret = bind_device(client, admin_token, "ALARAD-DSM-3004")
-    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3004", "ST-01", "HOSP-A", "Day", 1))
+    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3004", "ST-01", "HOSP-A", "HOSP-A-DAY", 1))
 
     db = SessionLocal()
     device = db.get(Device, "ALARAD-DSM-3004")
@@ -89,7 +89,7 @@ def test_heartbeat_sweep_detects_offline_device_and_logs_it_once(client, admin_t
     from app.heartbeat_sweep import run_sweep_once
 
     secret = bind_device(client, admin_token, "ALARAD-DSM-3005")
-    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3005", "ST-01", "HOSP-A", "Day", 1))
+    post_reading(client, "HOSP-A", secret, make_reading("ALARAD-DSM-3005", "ST-01", "HOSP-A", "HOSP-A-DAY", 1))
 
     db = SessionLocal()
     device = db.get(Device, "ALARAD-DSM-3005")

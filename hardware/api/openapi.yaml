@@ -30,11 +30,19 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [employee_id, facility_id, shift]
+              required: [employee_id, facility_id, shift_id]
               properties:
                 employee_id: { type: string }
                 facility_id: { type: string }
-                shift: { type: string }
+                shift_id:
+                  type: string
+                  description: >
+                    Phase 4 addition beyond the original v1.1 contract — a
+                    structured shift code already registered for this
+                    facility via POST /facilities/{facilityId}/shifts, not
+                    free text. Replaces the free-text "shift" field, which
+                    Phase 2.1 testing found fragile under exact-string
+                    comparison.
                 device_class:
                   enum: [real, simulated]
                   default: simulated

@@ -1,0 +1,58 @@
+# Phase 4 — Render Blueprint. NOT deployed. Provided for your review only,
+# pending your explicit approval of a hosting provider (see Phase 4 Drive
+# doc "04 - Hosting Options Comparison and Recommendation" for the full
+# comparison, reasoning, and expected monthly cost). Field names match
+# Render's blueprint spec as of this writing but have NOT been applied
+# against a live Render account in this session — verify plan names and
+# current prices at render.com before actually deploying this.
+#
+# ARCHITECTURE NOTE: the heartbeat-monitoring sweep
+# (hardware/backend/app/heartbeat_sweep.py) runs as an in-process asyncio
+# background task inside the SAME web service process (see
+# hardware/backend/app/main.py on_startup) — it is NOT a separate worker
+# process, so this blueprint needs only one always-on web service plus one
+# Postgres database. The dashboard (static HTML + unbundled ES modules, no
+# build step) is a Render Static Site, which is free and has no
+# sleep/cold-start behavior at all — it is not part of the always-on-cost
+# calculation.
+#
+# NEVER use Render's free web-service tier for the backend: it sleeps after
+# ~15 minutes idle, which would silently stop the heartbeat sweep and delay
+# real alert delivery — unacceptable for a safety-relevant alert path.
+
+databases:
+  - name: alarad-hardware-db
+    plan: starter  # cheapest ALWAYS-ON tier — confirm current price before approving
+    databaseName: alarad_hardware
+    user: alarad_app
+
+services:
+  - type: web
+    name: alarad-hardware-backend
+    runtime: python
+    plan: starter  # cheapest ALWAYS-ON tier — the free tier would sleep and delay real alerts
+    rootDir: hardware/backend
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python3 -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: alarad-hardware-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: HMAC_SECRET_ENCRYPTION_KEY
+        generateValue: true  # NOTE: must still be a valid Fernet key — generate with the command in .env.example, don't just trust this auto-generated value blindly
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://alarad-dashboard.onrender.com"  # update to match the static site's actual assigned URL below
+
+  - type: web
+    name: alarad-dashboard
+    runtime: static
+    rootDir: .
+    buildCommand: "echo 'no build step needed — plain HTML + unbundled ES modules'"
+    staticPublishPath: .
+    # Static sites on Render are free and are not part of the always-on
+    # cost calculation; they also have no sleep/cold-start behavior.

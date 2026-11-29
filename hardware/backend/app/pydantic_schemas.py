@@ -13,7 +13,7 @@ from pydantic import BaseModel
 class BindRequest(BaseModel):
     employee_id: str
     facility_id: str
-    shift: str
+    shift_id: str  # Phase 4 §1: must be a shift_id already registered via POST /v1/facilities/{facility_id}/shifts
     device_class: Literal["real", "simulated"] = "simulated"  # NOTE: addition beyond the v1.1 OpenAPI contract; uses the same vocabulary as data_source deliberately — see Phase 2 report
 
 
@@ -72,6 +72,26 @@ class LoginResponse(BaseModel):
     expires_at: str
 
 
+class ShiftDefinitionCreate(BaseModel):
+    """Phase 4 §1 — register a structured shift for a facility, replacing
+    the old free-text shift field. start/end are local wall-clock times
+    ("HH:MM:SS") in timezone_name (an IANA name, e.g. "Asia/Riyadh")."""
+    shift_id: str
+    label: str
+    start_time_local: str
+    end_time_local: str
+    timezone_name: str
+
+
+class ShiftDefinitionOut(BaseModel):
+    shift_id: str
+    facility_id: str
+    label: str
+    start_time_local: str
+    end_time_local: str
+    timezone_name: str
+
+
 class DeviceStatusOut(BaseModel):
     """Phase 2.1/3 addition, not in the v1.1 OpenAPI contract — the
     dashboard's primary data source. Computed fresh on every call; never a
@@ -79,7 +99,7 @@ class DeviceStatusOut(BaseModel):
     device_id: str
     employee_id: str
     facility_id: str
-    shift: str
+    shift_id: str
     device_class: str
     connectivity_status: Literal["online", "stale", "offline", "sensor_fault", "saturated"]
     last_fault_code: Optional[str]

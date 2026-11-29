@@ -7,7 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Header, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from .. import security, rules
+from .. import security, rules, rate_limit
+from .. import config
+from ..auth import require_role, check_facility_access
 from ..db import get_db
 from ..models import Device, Reading, RejectedEvent
 
@@ -43,6 +45,12 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
         raise HTTPException(status_code=400, detail=[e.message for e in schema_errors])
 
     device_id = payload["device_id"]
+
+    # --- Phase 4 §5: per-device ingestion rate limit (anti-flood) ---
+    if not rate_limit.check_rate_limit(f"ingest:{device_id}",
+                                        config.RATE_LIMIT_INGEST_MAX, config.RATE_LIMIT_INGEST_WINDOW_SECONDS):
+        raise HTTPException(status_code=429, detail="Too many readings from this device, slow down")
+
     # Phase 2.1 §7: row-level lock for the duration of this request, so two
     # concurrent requests for the SAME device can never both read a stale
     # last_sequence_number/server_cumulative_dose_mSv and race each other —
@@ -76,11 +84,11 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
     # facility, or shift than the one it was actually bound to. ---
     if (payload["employee_id"] != device.employee_id
             or payload["facility_id"] != device.facility_id
-            or payload["shift"] != device.shift):
+            or payload["shift_id"] != device.shift_id):
         _log_rejected(db, device_id, "identity_mismatch",
                       f"payload claims employee_id={payload['employee_id']!r} facility_id={payload['facility_id']!r} "
-                      f"shift={payload['shift']!r} but device is registered as employee_id={device.employee_id!r} "
-                      f"facility_id={device.facility_id!r} shift={device.shift!r}",
+                      f"shift_id={payload['shift_id']!r} but device is registered as employee_id={device.employee_id!r} "
+                      f"facility_id={device.facility_id!r} shift_id={device.shift_id!r}",
                       payload)
         raise HTTPException(status_code=400, detail="payload identity does not match this device's registry entry")
 
@@ -109,8 +117,8 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
             # comparison, so any shape mismatch here would make every resend look
             # like a conflict even when the content is truly identical.
             previous_payload = {
-                "schema_version": "1.1", "device_id": previous.device_id, "employee_id": previous.employee_id,
-                "facility_id": previous.facility_id, "shift": previous.shift,
+                "schema_version": "1.2", "device_id": previous.device_id, "employee_id": previous.employee_id,
+                "facility_id": previous.facility_id, "shift_id": previous.shift_id,
                 "sequence_number": previous.sequence_number,
                 "timestamp_utc": previous.client_timestamp_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "device_timestamp_utc": previous.device_timestamp_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -185,7 +193,7 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
         device_id=device_id,
         employee_id=payload["employee_id"],
         facility_id=payload["facility_id"],
-        shift=payload["shift"],
+        shift_id=payload["shift_id"],
         sequence_number=payload["sequence_number"],
         device_timestamp_utc=device_ts,
         client_timestamp_utc=client_ts,
@@ -232,7 +240,13 @@ def list_readings(facility_id: str, employeeId: Optional[str] = None, deviceId: 
                    since: Optional[str] = None, until: Optional[str] = None,
                    dataSource: Literal["real", "simulated"] = Query(default="real"),
                    limit: int = Query(default=100, le=1000),
-                   db: Session = Depends(get_db)):
+                   db: Session = Depends(get_db),
+                   claims: dict = Depends(require_role("admin", "rso"))):
+    """Phase 4 §4: this endpoint had NO authentication at all through Phase
+    3 — a real gap for anything touching dose/health-adjacent data, closed
+    here. RBAC + facility isolation now match every other facility-scoped
+    endpoint."""
+    check_facility_access(claims, facility_id)
     q = select(Reading).where(Reading.facility_id == facility_id, Reading.data_source == dataSource)
     if employeeId:
         q = q.where(Reading.employee_id == employeeId)
@@ -248,7 +262,7 @@ def list_readings(facility_id: str, employeeId: Optional[str] = None, deviceId: 
     for r in rows:
         items.append({
             "device_id": r.device_id, "employee_id": r.employee_id, "facility_id": r.facility_id,
-            "shift": r.shift, "sequence_number": r.sequence_number,
+            "shift_id": r.shift_id, "sequence_number": r.sequence_number,
             "server_received_at": r.server_received_at.isoformat(),
             "device_timestamp_utc": r.device_timestamp_utc.isoformat(),
             "data_source": r.data_source,

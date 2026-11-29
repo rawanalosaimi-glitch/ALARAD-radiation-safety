@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from .. import security
-from ..auth import require_role, log_action
+from ..auth import require_role, check_facility_access, log_action
 from ..db import get_db
 from ..models import Device, Alert
 from ..pydantic_schemas import AlertCreateRequest, AlertAckRequest, EmployeeAckRequest, AlertOut
@@ -33,6 +33,7 @@ def create_alert(device_id: str, body: AlertCreateRequest, db: Session = Depends
     device = db.get(Device, device_id)
     if device is None:
         raise HTTPException(status_code=404, detail="Unknown device")
+    check_facility_access(claims, device.facility_id)  # Phase 4 §4: can't alert a device outside your facility scope
     alert = Alert(
         alert_id=f"al-{uuid.uuid4().hex[:12]}",
         device_id=device_id,

@@ -10,6 +10,26 @@ def utcnow():
     return datetime.now(timezone.utc)
 
 
+class ShiftDefinition(Base):
+    """Phase 4 §1 — structured replacement for the free-text `shift` field.
+    Phase 2.1 testing found that a free-text shift compared by exact string
+    equality is fragile (binding with "Day" and a device sending
+    "Day — 07:00-15:00" both mean the same shift to a human but are
+    rejected as identity_mismatch). A shift is now a registered code per
+    facility with an explicit local start/end time and IANA timezone,
+    created once via POST /v1/facilities/{facility_id}/shifts and then
+    referenced everywhere by its shift_id — never free text again."""
+    __tablename__ = "shift_definitions"
+
+    shift_id = Column(String, primary_key=True)  # e.g. "HOSP-A-DAY"
+    facility_id = Column(String, nullable=False, index=True)
+    label = Column(String, nullable=False)  # human-readable, e.g. "Day"
+    start_time_local = Column(String, nullable=False)  # "HH:MM:SS", local to timezone_name
+    end_time_local = Column(String, nullable=False)
+    timezone_name = Column(String, nullable=False)  # IANA, e.g. "Asia/Riyadh"
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
 class Device(Base):
     """A registered device. device_class is decided at bind time by whoever
     calls the RBAC-protected /bind endpoint — it is NEVER inferred from a
@@ -23,7 +43,7 @@ class Device(Base):
     device_id = Column(String, primary_key=True)
     employee_id = Column(String, nullable=False)
     facility_id = Column(String, nullable=False)
-    shift = Column(String, nullable=False)
+    shift_id = Column(String, ForeignKey("shift_definitions.shift_id"), nullable=False)
     device_class = Column(String, nullable=False, default="simulated")  # "real" | "simulated" — same vocabulary as Reading.data_source, deliberately
     hmac_secret_encrypted = Column(String, nullable=False)  # Fernet ciphertext — see security.py; never the plaintext secret
     bound_at = Column(DateTime(timezone=True), default=utcnow)
@@ -46,7 +66,7 @@ class Reading(Base):
     device_id = Column(String, ForeignKey("devices.device_id"), nullable=False, index=True)
     employee_id = Column(String, nullable=False)
     facility_id = Column(String, nullable=False, index=True)
-    shift = Column(String, nullable=False)
+    shift_id = Column(String, nullable=False)
     sequence_number = Column(Integer, nullable=False)
     device_timestamp_utc = Column(DateTime(timezone=True), nullable=False)
     client_timestamp_utc = Column(DateTime(timezone=True), nullable=False)  # as claimed in the payload
@@ -105,12 +125,19 @@ class Alert(Base):
 
 
 class AdminUser(Base):
-    """Phase 2.1 — replaces the static admin key with real accounts."""
+    """Phase 2.1 — replaces the static admin key with real accounts.
+    Phase 4 §4: facility_scope added for RBAC facility isolation — None
+    means "every facility" (reserved for a small number of true super
+    admins only; see Phase 4 doc "01 - RBAC Facility Isolation"), a
+    non-null value restricts every endpoint this user can reach to that
+    one facility_id, server-side, never trusting a client-supplied
+    facility_id alone."""
     __tablename__ = "admin_users"
 
     username = Column(String, primary_key=True)
     password_hash = Column(String, nullable=False)
     role = Column(String, nullable=False)  # "admin" | "rso"
+    facility_scope = Column(String, nullable=True)  # None = all facilities (super admin); else restricted to this facility_id
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 

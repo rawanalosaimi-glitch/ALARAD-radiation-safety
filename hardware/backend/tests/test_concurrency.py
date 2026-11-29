@@ -17,7 +17,7 @@ once (normal, expected), and the SAME exact reading retried concurrently
 (a network-retry duplicate, which must land as exactly one row either way).
 """
 from concurrent.futures import ThreadPoolExecutor
-from helpers import bind_device, make_reading, post_reading
+from helpers import bind_device, make_reading, post_reading, get_readings
 
 
 def test_many_different_devices_sending_concurrently_do_not_interfere(client, admin_token):
@@ -25,7 +25,7 @@ def test_many_different_devices_sending_concurrently_do_not_interfere(client, ad
     secrets = {d: bind_device(client, admin_token, d, employee_id=f"ST-{d[-2:]}", device_class="real") for d in device_ids}
 
     def send(device_id):
-        payload = make_reading(device_id, f"ST-{device_id[-2:]}", "HOSP-A", "Day", 1,
+        payload = make_reading(device_id, f"ST-{device_id[-2:]}", "HOSP-A", "HOSP-A-DAY", 1,
                                 data_source="real", dose_rate=200.0)
         return device_id, post_reading(client, "HOSP-A", secrets[device_id], payload)
 
@@ -37,7 +37,7 @@ def test_many_different_devices_sending_concurrently_do_not_interfere(client, ad
         assert resp.json()["counted_toward_official_dose"] is True
 
     for device_id in device_ids:
-        view = client.get("/v1/facilities/HOSP-A/readings", params={"deviceId": device_id, "dataSource": "real"})
+        view = get_readings(client, admin_token, "HOSP-A", deviceId=device_id, dataSource="real")
         assert len(view.json()["items"]) == 1
 
 
@@ -50,7 +50,7 @@ def test_concurrent_exact_duplicates_result_in_exactly_one_stored_row(client, ad
     recognized as a true duplicate, never stored as a second row, and never
     crashes with a conflict error."""
     secret = bind_device(client, admin_token, "ALARAD-DSM-4002")
-    payload = make_reading("ALARAD-DSM-4002", "ST-01", "HOSP-A", "Day", 1)
+    payload = make_reading("ALARAD-DSM-4002", "ST-01", "HOSP-A", "HOSP-A-DAY", 1)
 
     def send(_):
         return post_reading(client, "HOSP-A", secret, payload)
@@ -60,6 +60,6 @@ def test_concurrent_exact_duplicates_result_in_exactly_one_stored_row(client, ad
 
     assert all(r.status_code == 202 for r in results), [r.text for r in results]
 
-    view = client.get("/v1/facilities/HOSP-A/readings", params={"deviceId": "ALARAD-DSM-4002", "dataSource": "simulated"})
+    view = get_readings(client, admin_token, "HOSP-A", deviceId="ALARAD-DSM-4002", dataSource="simulated")
     items = view.json()["items"]
     assert len(items) == 1  # exactly one row, no matter how many identical concurrent sends raced each other

@@ -48,7 +48,7 @@ def iso(dt: datetime) -> str:
 
 
 def build_reading(seq: int, device_id: str, employee_id: str, facility_id: str,
-                   shift: str, cumulative_mSv: float, fault: str, frozen_value: float) -> dict:
+                   shift_id: str, cumulative_mSv: float, fault: str, frozen_value: float) -> dict:
     now = datetime.now(timezone.utc)
     device_time = now
     dose_rate = round(190 + random.uniform(-15, 15), 1)
@@ -76,11 +76,11 @@ def build_reading(seq: int, device_id: str, employee_id: str, facility_id: str,
         cumulative_mSv += dose_rate / 1000.0 / 240.0  # rough per-15s increment for demo purposes only
 
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "device_id": device_id,
         "employee_id": employee_id,
         "facility_id": facility_id,
-        "shift": shift,
+        "shift_id": shift_id,
         "sequence_number": seq,
         "timestamp_utc": iso(now),
         "device_timestamp_utc": iso(device_time),
@@ -152,7 +152,10 @@ def main():
     parser.add_argument("--device-id", default="ALARAD-DSM-9001")
     parser.add_argument("--employee-id", default="ST-TEST-01")
     parser.add_argument("--facility-id", default="HOSP-A")
-    parser.add_argument("--shift", default="Day — 07:00-15:00")
+    parser.add_argument("--shift-id", dest="shift_id", default="HOSP-A-DAY",
+                         help="Must already be registered for --facility-id via "
+                              "POST /v1/facilities/{facility_id}/shifts (Phase 4 §1) "
+                              "— this emulator has no free-text shift field any more.")
     parser.add_argument("--fault", choices=FAULT_CHOICES, default="none",
                          help="Inject this fault into every generated reading, for fault-handling tests.")
     parser.add_argument("--interval", type=float, default=0.0, help="Seconds to sleep between readings (0 = as fast as possible).")
@@ -172,7 +175,7 @@ def main():
 
     for seq in range(1, args.count + 1):
         result = build_reading(seq, args.device_id, args.employee_id, args.facility_id,
-                                args.shift, cumulative, args.fault, frozen_value)
+                                args.shift_id, cumulative, args.fault, frozen_value)
         if result is None:  # "missing" fault — simulate a dropped reading
             print(f"[{seq}] (missing — no payload sent)", file=sys.stderr)
             if args.interval:

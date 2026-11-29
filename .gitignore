@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 hardware/backend/.env
 hardware/tests/screenshots/
+hardware/backend/backups/

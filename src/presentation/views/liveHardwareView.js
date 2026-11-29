@@ -68,7 +68,7 @@ function deviceCard(device) {
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
       <div>
         <h3 style="margin-bottom:2px;">${device.device_id}</h3>
-        <div class="ar-title" style="margin-bottom:6px;">${device.employee_id} · ${device.facility_id} · ${device.shift}</div>
+        <div class="ar-title" style="margin-bottom:6px;">${device.employee_id} · ${device.facility_id} · ${device.shift_id}</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         ${classBadge}

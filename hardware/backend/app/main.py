@@ -15,17 +15,18 @@ documented and approved, since this API is not meant to be reachable from
 the open internet in this phase.
 """
 import asyncio
-import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import config
 from .db import Base, engine
-from .routers import devices, readings, alerts, status
+from .routers import devices, readings, alerts, status, shifts
 from . import auth
 from .heartbeat_sweep import periodic_heartbeat_sweep
+from .logging_config import configure_logging, install_unhandled_exception_logging
 
-logging.basicConfig(level=logging.INFO)
+configure_logging()
 
 app = FastAPI(
     title="ALARAD Hardware Ingestion API — local prototype",
@@ -41,10 +42,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080", "http://127.0.0.1:8080",
-        "http://localhost:18080", "http://127.0.0.1:18080",
-    ],
+    allow_origins=config.CORS_ALLOWED_ORIGINS,  # Phase 4 §5: env-configurable, still never a wildcard — see config.py
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -54,13 +52,52 @@ app.include_router(devices.router)
 app.include_router(readings.router)
 app.include_router(alerts.router)
 app.include_router(status.router)
+app.include_router(shifts.router)
+install_unhandled_exception_logging(app)  # Phase 4 §9: log full tracebacks server-side, never to the client
 
 _sweep_task = None
+
+# Phase 4 §2: the exact known local-dev fallback values from config.py.
+# Equality with either of these in production means the real secret was
+# never set — refuse to start rather than run with a publicly-known key.
+_INSECURE_DEFAULTS = {
+    "JWT_SECRET_KEY": "local-dev-jwt-secret-change-me",
+    "HMAC_SECRET_ENCRYPTION_KEY": "i9wKyGJjPS4O7vuYRHJe-afkAClBAxESCQve92tlskw=",
+}
+
+
+def _validate_production_secrets():
+    """Phase 4 §2: in production, refuse to start at all if a safety- and
+    privacy-critical secret is missing or still equal to the committed
+    local-dev fallback. Raising here aborts the FastAPI startup event,
+    which stops uvicorn from ever serving a request — this is a hard
+    fail-fast, not a warning log a deployer could miss."""
+    problems = []
+    if not config.JWT_SECRET_KEY or config.JWT_SECRET_KEY == _INSECURE_DEFAULTS["JWT_SECRET_KEY"]:
+        problems.append("JWT_SECRET_KEY is missing or still the local-dev default")
+    if not config.HMAC_SECRET_ENCRYPTION_KEY or config.HMAC_SECRET_ENCRYPTION_KEY == _INSECURE_DEFAULTS["HMAC_SECRET_ENCRYPTION_KEY"]:
+        problems.append("HMAC_SECRET_ENCRYPTION_KEY is missing or still the local-dev default")
+    if problems:
+        raise RuntimeError(
+            "Refusing to start with ENVIRONMENT=production and insecure secret(s): "
+            + "; ".join(problems)
+            + ". Set real values via environment variables (see hardware/backend/README.md"
+              " and Phase 4 doc '02 - Secrets Management and Key Rotation')."
+        )
 
 
 @app.on_event("startup")
 async def on_startup():
     global _sweep_task
+    if config.ENVIRONMENT == "production":
+        _validate_production_secrets()
+    # Phase 4 §8: schema changes are managed by Alembic migrations from
+    # this phase on (see hardware/backend/alembic/) — `alembic upgrade
+    # head` is a required deploy step, run before the app starts. This
+    # create_all call is kept ONLY for the test suite's throwaway database
+    # (tests/conftest.py drops+recreates it per test for isolation, which
+    # would be absurdly slow to do through real migrations every test) —
+    # it is a no-op once Alembic has already created every table.
     Base.metadata.create_all(bind=engine)
     _sweep_task = asyncio.create_task(periodic_heartbeat_sweep())
 

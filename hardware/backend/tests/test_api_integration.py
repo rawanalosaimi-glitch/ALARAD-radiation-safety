@@ -3,7 +3,7 @@ End-to-end integration tests against the real FastAPI app + a real local
 PostgreSQL test database (alarad_hardware_test) — no mocks of the DB layer.
 """
 import time
-from helpers import bind_device, make_reading, post_reading, now_iso, device_request
+from helpers import bind_device, make_reading, post_reading, now_iso, device_request, get_readings
 
 
 def test_health(client):
@@ -17,7 +17,7 @@ def test_swagger_ui_available(client):
 
 def test_bind_requires_a_valid_admin_token(client):
     resp = client.post("/v1/devices/ALARAD-DSM-0001/bind",
-                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift": "Day"})
+                        json={"employee_id": "ST-01", "facility_id": "HOSP-A", "shift_id": "HOSP-A-DAY"})
     assert resp.status_code == 401
 
 
@@ -31,17 +31,16 @@ def test_bind_then_heartbeat(client, admin_token):
 def test_full_ingest_and_retrieve_cycle(client, admin_token):
     secret = bind_device(client, admin_token, "ALARAD-DSM-0003", device_class="simulated")
     for seq in range(1, 4):
-        payload = make_reading("ALARAD-DSM-0003", "ST-01", "HOSP-A", "Day", seq)
+        payload = make_reading("ALARAD-DSM-0003", "ST-01", "HOSP-A", "HOSP-A-DAY", seq)
         resp = post_reading(client, "HOSP-A", secret, payload)
         assert resp.status_code == 202, resp.text
         assert resp.json()["status"] == "accepted"
 
     # default query is dataSource=real — must be empty, strict separation
-    real_view = client.get("/v1/facilities/HOSP-A/readings", params={"deviceId": "ALARAD-DSM-0003"})
+    real_view = get_readings(client, admin_token, "HOSP-A", deviceId="ALARAD-DSM-0003")
     assert real_view.json()["items"] == []
 
-    sim_view = client.get("/v1/facilities/HOSP-A/readings",
-                           params={"deviceId": "ALARAD-DSM-0003", "dataSource": "simulated"})
+    sim_view = get_readings(client, admin_token, "HOSP-A", deviceId="ALARAD-DSM-0003", dataSource="simulated")
     items = sim_view.json()["items"]
     assert len(items) == 3
     assert all(i["data_source"] == "simulated" for i in items)
@@ -51,14 +50,13 @@ def test_full_ingest_and_retrieve_cycle(client, admin_token):
 def test_real_device_official_dose_accumulates(client, admin_token):
     secret = bind_device(client, admin_token, "ALARAD-DSM-0004", employee_id="ST-02", device_class="real")
     for seq in range(1, 4):
-        payload = make_reading("ALARAD-DSM-0004", "ST-02", "HOSP-A", "Day", seq,
+        payload = make_reading("ALARAD-DSM-0004", "ST-02", "HOSP-A", "HOSP-A-DAY", seq,
                                 data_source="real", dose_rate=200.0)
         resp = post_reading(client, "HOSP-A", secret, payload)
         assert resp.json()["counted_toward_official_dose"] is True
         time.sleep(0.2)
 
-    view = client.get("/v1/facilities/HOSP-A/readings",
-                       params={"deviceId": "ALARAD-DSM-0004", "dataSource": "real"})
+    view = get_readings(client, admin_token, "HOSP-A", deviceId="ALARAD-DSM-0004", dataSource="real")
     items = view.json()["items"]
     assert len(items) == 3
     assert all(i["counted_toward_official_dose"] for i in items)

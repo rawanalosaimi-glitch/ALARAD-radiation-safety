@@ -3,9 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Header
 from sqlalchemy.orm import Session
 
 from .. import security
-from ..auth import require_role, log_action
+from ..auth import require_role, check_facility_access, log_action
 from ..db import get_db
-from ..models import Device
+from ..models import Device, ShiftDefinition
 from ..pydantic_schemas import BindRequest, BindResponse, HeartbeatRequest
 
 router = APIRouter(prefix="/v1/devices", tags=["devices"])
@@ -29,14 +29,25 @@ async def verify_device_signature(device: Device, request: Request, x_device_sig
 def bind_device(device_id: str, body: BindRequest, db: Session = Depends(get_db),
                  claims: dict = Depends(require_role("admin"))):
     """Phase 2.1: provisioning now requires a real admin JWT, replacing the
-    Phase 2 static X-Admin-Key entirely. Logged to the audit trail."""
+    Phase 2 static X-Admin-Key entirely. Logged to the audit trail.
+    Phase 4 §4: the admin's own facility_scope (if any) must cover the
+    facility this device is being bound to.
+    Phase 4 §1: shift_id must be a shift already registered for this
+    facility via POST /v1/facilities/{facility_id}/shifts — binding to an
+    unregistered or wrong-facility shift_id is rejected outright, rather
+    than silently accepted as free text would have been."""
+    check_facility_access(claims, body.facility_id)
+    shift = db.get(ShiftDefinition, body.shift_id)
+    if shift is None or shift.facility_id != body.facility_id:
+        raise HTTPException(status_code=400,
+                             detail=f"shift_id '{body.shift_id}' is not a registered shift for facility '{body.facility_id}'")
     existing = db.get(Device, device_id)
     secret = security.generate_device_secret()
     encrypted = security.encrypt_secret(secret)
     if existing:
         existing.employee_id = body.employee_id
         existing.facility_id = body.facility_id
-        existing.shift = body.shift
+        existing.shift_id = body.shift_id
         existing.device_class = body.device_class
         existing.hmac_secret_encrypted = encrypted
         existing.bound_at = datetime.now(timezone.utc)
@@ -46,7 +57,7 @@ def bind_device(device_id: str, body: BindRequest, db: Session = Depends(get_db)
             device_id=device_id,
             employee_id=body.employee_id,
             facility_id=body.facility_id,
-            shift=body.shift,
+            shift_id=body.shift_id,
             device_class=body.device_class,
             hmac_secret_encrypted=encrypted,
         )
