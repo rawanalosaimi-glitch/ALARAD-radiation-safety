@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .venv/
 hardware/backend/.env
+hardware/tests/screenshots/

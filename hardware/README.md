@@ -1,19 +1,29 @@
-# ALARAD Hardware Integration — Phase 1: Software Foundation
+# ALARAD Hardware Integration — Phases 1 → 3
 
 **Branch:** `hardware/alarad-prototype-v1` (independent of `main`, `claude/research-demo-archive`,
 and the separate `alarad-med` research repository).
 
 ## Scope of this directory
 
-This directory contains **design artifacts and local, offline tooling only**:
-
-- A formal, machine-validatable JSON Schema for the hardware → ALARAD data contract.
-- An OpenAPI 3.1 contract for the (not-yet-built) ingestion API.
-- A **virtual hardware emulator** — a local script that generates synthetic
-  readings over the same JSON contract a real watch would use, for testing
-  the pipeline before real sensor hardware exists.
-- Local, offline tests for schema validation and data-rule logic (duplicate
-  detection, delayed-reading detection, reboot/sequence handling).
+- **Phase 1 (Software Foundation):** a formal, machine-validatable JSON
+  Schema for the hardware → ALARAD data contract; an OpenAPI 3.1 contract;
+  a **virtual hardware emulator**; offline tests for schema/data-rule logic.
+- **Phase 2 (Local Backend Implementation):** `backend/` — a real local
+  FastAPI + PostgreSQL implementation of that contract. Not deployed.
+- **Phase 2.1 (Security & Reliability Hardening):** encrypted device
+  secrets, real admin/RSO accounts (JWT + bcrypt, replacing a static key),
+  a real heartbeat-monitoring background sweep, device-identity
+  cross-checks against the registry, and concurrency-safe ingestion.
+- **Phase 3 (Live Dashboard Integration):** `emulator/alert_listener.py`
+  (the device side of the alert round-trip) and, at the repo root,
+  `src/infrastructure/apiRepository.js` + `src/application/liveHardwareService.js`
+  + `src/presentation/views/liveHardwareView.js` — a new, additive "Live
+  Hardware" section of the existing dashboard, wired to the real backend.
+  Every other dashboard section is completely unchanged and still runs on
+  mock data. `hardware/tests/test_acceptance_e2e.py` is the automated,
+  screenshotted proof of the full chain: Virtual Hardware Emulator →
+  Backend → Database → Dashboard → Alert → Virtual Hardware Emulator →
+  Acknowledgment.
 
 ## What this phase explicitly does NOT do
 

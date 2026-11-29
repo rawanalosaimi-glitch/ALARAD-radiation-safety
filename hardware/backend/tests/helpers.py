@@ -10,11 +10,11 @@ def sign(secret: str, body_dict: dict) -> tuple:
     return body, signature
 
 
-def bind_device(client, admin_key, device_id, employee_id="ST-01", facility_id="HOSP-A",
+def bind_device(client, admin_token, device_id, employee_id="ST-01", facility_id="HOSP-A",
                  shift="Day", device_class="simulated"):
     resp = client.post(
         f"/v1/devices/{device_id}/bind",
-        headers={"X-Admin-Key": admin_key},
+        headers={"Authorization": f"Bearer {admin_token}"},
         json={"employee_id": employee_id, "facility_id": facility_id, "shift": shift, "device_class": device_class},
     )
     assert resp.status_code == 200, resp.text
@@ -46,3 +46,9 @@ def post_reading(client, facility_id, secret, payload):
     body, sig = sign(secret, payload)
     return client.post(f"/v1/facilities/{facility_id}/readings", content=body,
                         headers={"Content-Type": "application/json", "X-Device-Signature": sig})
+
+
+def device_request(client, method, path, secret, body_dict):
+    body, sig = sign(secret, body_dict)
+    return client.request(method, path, content=body,
+                           headers={"Content-Type": "application/json", "X-Device-Signature": sig})

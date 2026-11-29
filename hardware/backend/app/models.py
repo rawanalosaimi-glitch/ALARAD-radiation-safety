@@ -1,7 +1,6 @@
 from sqlalchemy import (
     Column, String, Integer, Float, Boolean, DateTime, Text, ForeignKey, JSON
 )
-from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 
 from .db import Base
@@ -13,10 +12,12 @@ def utcnow():
 
 class Device(Base):
     """A registered device. device_class is decided at bind time by whoever
-    calls the admin-protected /bind endpoint — it is NEVER inferred from a
+    calls the RBAC-protected /bind endpoint — it is NEVER inferred from a
     reading payload's own data_source claim. This is the server-side device
     registry described in Phase 1 doc "06 - Test vs Real Environment
-    Separation Design"."""
+    Separation Design". employee_id/facility_id/shift here are likewise the
+    registry's own record — a reading whose payload disagrees with these is
+    rejected (Phase 2.1 §8: impersonation defense)."""
     __tablename__ = "devices"
 
     device_id = Column(String, primary_key=True)
@@ -24,13 +25,18 @@ class Device(Base):
     facility_id = Column(String, nullable=False)
     shift = Column(String, nullable=False)
     device_class = Column(String, nullable=False, default="simulated")  # "real" | "simulated" — same vocabulary as Reading.data_source, deliberately
-    hmac_secret = Column(String, nullable=False)  # prototype limitation — see README "Known limitations"
+    hmac_secret_encrypted = Column(String, nullable=False)  # Fernet ciphertext — see security.py; never the plaintext secret
     bound_at = Column(DateTime(timezone=True), default=utcnow)
 
     last_sequence_number = Column(Integer, nullable=True)
     last_accepted_dose_at = Column(DateTime(timezone=True), nullable=True)
     server_cumulative_dose_mSv = Column(Float, nullable=False, default=0.0)
     recent_dose_rates = Column(JSON, nullable=False, default=list)  # last few values, for frozen-reading detection
+
+    # Phase 2.1: heartbeat monitoring
+    last_heartbeat_at = Column(DateTime(timezone=True), nullable=True)
+    last_reading_at = Column(DateTime(timezone=True), nullable=True)
+    device_reported_battery_pct = Column(Integer, nullable=True)
 
 
 class Reading(Base):
@@ -76,7 +82,7 @@ class RejectedEvent(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     device_id = Column(String, nullable=False, index=True)
-    reason = Column(String, nullable=False)  # e.g. "replay_rejected", "integrity_conflict", "reboot_detected", "schema_validation_error", "device_class_mismatch"
+    reason = Column(String, nullable=False)  # e.g. "replay_rejected", "integrity_conflict", "reboot_detected", "schema_validation_error", "device_class_mismatch", "identity_mismatch", "device_offline_detected"
     detail = Column(Text, nullable=True)
     payload_json = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
@@ -90,5 +96,32 @@ class Alert(Base):
     level = Column(String, nullable=False)  # critical | warning | info
     vibration_pattern = Column(String, nullable=False)
     message_short = Column(String, nullable=False)
+    created_by = Column(String, nullable=True)  # admin/RSO username who created it (Phase 2.1)
     created_at = Column(DateTime(timezone=True), default=utcnow)
-    acked_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Two DISTINCT acknowledgements (Phase 3 §11) — never conflated:
+    acked_at = Column(DateTime(timezone=True), nullable=True)           # device confirms it received + vibrated
+    employee_acked_at = Column(DateTime(timezone=True), nullable=True)  # the human pressed "acknowledge" on the watch/app
+
+
+class AdminUser(Base):
+    """Phase 2.1 — replaces the static admin key with real accounts."""
+    __tablename__ = "admin_users"
+
+    username = Column(String, primary_key=True)
+    password_hash = Column(String, nullable=False)
+    role = Column(String, nullable=False)  # "admin" | "rso"
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class AuditLog(Base):
+    """Every privileged action (bind, alert creation, login) — never
+    silently unlogged."""
+    __tablename__ = "audit_log"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    actor = Column(String, nullable=False)  # admin username, or "device:<id>" for device-originated actions
+    action = Column(String, nullable=False)
+    target = Column(String, nullable=True)
+    detail = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)

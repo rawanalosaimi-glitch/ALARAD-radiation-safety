@@ -43,12 +43,20 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
         raise HTTPException(status_code=400, detail=[e.message for e in schema_errors])
 
     device_id = payload["device_id"]
-    device = db.get(Device, device_id)
+    # Phase 2.1 §7: row-level lock for the duration of this request, so two
+    # concurrent requests for the SAME device can never both read a stale
+    # last_sequence_number/server_cumulative_dose_mSv and race each other —
+    # the second request blocks here until the first commits (or rolls back
+    # on rejection) and releases the lock. See test_concurrency.py.
+    device = db.execute(
+        select(Device).where(Device.device_id == device_id).with_for_update()
+    ).scalars().first()
     if device is None:
         raise HTTPException(status_code=401, detail="Unknown device")
 
-    # --- 2. HMAC signature verification ---
-    if not security.verify_signature(device.hmac_secret, raw_body, x_device_signature):
+    # --- 2. HMAC signature verification (secret decrypted in-memory only) ---
+    plaintext_secret = security.decrypt_secret(device.hmac_secret_encrypted)
+    if not security.verify_signature(plaintext_secret, raw_body, x_device_signature):
         raise HTTPException(status_code=401, detail="Invalid device signature")
 
     # --- 3. facility_id in the path must match the payload (no cross-facility injection) ---
@@ -62,6 +70,19 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
                       payload)
         raise HTTPException(status_code=400,
                              detail=f"data_source '{payload['data_source']}' does not match this device's registered class '{device.device_class}'")
+
+    # --- 4b. Phase 2.1 §8: the payload's claimed identity must match the device
+    # registry exactly — a device cannot impersonate a different employee,
+    # facility, or shift than the one it was actually bound to. ---
+    if (payload["employee_id"] != device.employee_id
+            or payload["facility_id"] != device.facility_id
+            or payload["shift"] != device.shift):
+        _log_rejected(db, device_id, "identity_mismatch",
+                      f"payload claims employee_id={payload['employee_id']!r} facility_id={payload['facility_id']!r} "
+                      f"shift={payload['shift']!r} but device is registered as employee_id={device.employee_id!r} "
+                      f"facility_id={device.facility_id!r} shift={device.shift!r}",
+                      payload)
+        raise HTTPException(status_code=400, detail="payload identity does not match this device's registry entry")
 
     # --- 5. Server stamps its OWN receipt time; never trusts the client's timestamp_utc for authority ---
     server_received_at = datetime.now(timezone.utc)
@@ -132,7 +153,13 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
         raise HTTPException(status_code=400, detail="sequence_number replay rejected")
 
     if classification == "reboot_detected":
-        _log_rejected(db, device_id, "reboot_detected", "device sequence_number reset — accepted, not an attack", payload)
+        # NOTE: deliberately NOT committed here (unlike the reject-and-stop
+        # paths above) — processing continues below within the SAME
+        # transaction, so the row-level lock acquired at the top of this
+        # function stays held until the final commit. Committing early here
+        # would expire the ORM object and silently drop the lock mid-request.
+        db.add(RejectedEvent(device_id=device_id, reason="reboot_detected",
+                              detail="device sequence_number reset — accepted, not an attack", payload_json=payload))
         # fall through — this reading IS still stored normally below
 
     # --- 7. Server-side fault detection, independent of what the device itself claimed ---
@@ -194,6 +221,7 @@ async def ingest_reading(facility_id: str, request: Request, db: Session = Depen
 
     device.last_sequence_number = payload["sequence_number"]
     device.recent_dose_rates = recent
+    device.last_reading_at = server_received_at  # feeds device_status.py / heartbeat_sweep.py
     db.commit()
 
     return {"status": "accepted", "fault_code": fault_code, "counted_toward_official_dose": counts}

@@ -20,6 +20,7 @@ import { renderKnowledgeSources, handleAskAlaradAI, handleAskPreset } from './vi
 import { renderPolicyTable, renderPolicyGaps } from './views/policyView.js';
 import { renderDataSources, renderSecurityArchitecture } from './views/securityView.js';
 import { renderFacilitySelector, handleFacilityChange } from './views/facilityView.js';
+import { renderLiveHardwareView, handleLiveLogin, handleLiveLogout, handleSendLiveAlert } from './views/liveHardwareView.js';
 
 function initialRender() {
   renderFacilitySelector();
@@ -36,6 +37,7 @@ function initialRender() {
   renderPolicyGaps();
   renderDataSources();
   renderSecurityArchitecture();
+  renderLiveHardwareView();
 }
 
 const ACTIONS = {
@@ -51,6 +53,9 @@ const ACTIONS = {
   'report-rso': (el) => handleReportToRSO(el.dataset.id),
   'ask-ai': () => handleAskAlaradAI(),
   'ask-preset': (el) => handleAskPreset(el.textContent.trim()),
+  'live-login': () => handleLiveLogin(),
+  'live-logout': () => handleLiveLogout(),
+  'live-send-alert': (el) => handleSendLiveAlert(el.dataset.deviceId, el.dataset.level),
 };
 
 function initEventDelegation() {
