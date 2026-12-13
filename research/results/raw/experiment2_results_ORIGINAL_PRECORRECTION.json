@@ -1,0 +1,125 @@
+{
+  "protocol": "Experiment 2 -- geometry-aware detection; see module docstring for operational-input definition",
+  "seed_set": 6000,
+  "seed_range": [
+    6000,
+    6029
+  ],
+  "overall": {
+    "original": {
+      "n_faulty": 210,
+      "n_normal": 210,
+      "event_recall_new_detection_only": 0.009523809523809525,
+      "pre_existing_alarm_coverage_rate": 0.004761904761904762,
+      "false_alarm_episodes_per_shift_normal": 0.05238095238095238
+    },
+    "corrected": {
+      "n_faulty": 210,
+      "n_normal": 210,
+      "event_recall_new_detection_only": 0.21904761904761905,
+      "pre_existing_alarm_coverage_rate": 0.004761904761904762,
+      "false_alarm_episodes_per_shift_normal": 0.05238095238095238
+    }
+  },
+  "non_inferiority_check": {
+    "margin_pp_frozen": 5.0,
+    "observed_recall_drop_pp": -20.952380952380953,
+    "non_inferior": true
+  },
+  "by_physical_vs_non_physical_fault": {
+    "original": {
+      "physical_faults": {
+        "n_faulty": 90,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.022222222222222223,
+        "pre_existing_alarm_coverage_rate": 0.011111111111111112,
+        "false_alarm_episodes_per_shift_normal": null
+      },
+      "non_physical_faults": {
+        "n_faulty": 120,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.0,
+        "pre_existing_alarm_coverage_rate": 0.0,
+        "false_alarm_episodes_per_shift_normal": null
+      }
+    },
+    "corrected": {
+      "physical_faults": {
+        "n_faulty": 90,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.5111111111111111,
+        "pre_existing_alarm_coverage_rate": 0.011111111111111112,
+        "false_alarm_episodes_per_shift_normal": null
+      },
+      "non_physical_faults": {
+        "n_faulty": 120,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.0,
+        "pre_existing_alarm_coverage_rate": 0.0,
+        "false_alarm_episodes_per_shift_normal": null
+      }
+    }
+  },
+  "by_fault_category_detail": {
+    "original": {
+      "physical": {
+        "n_faulty": 90,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.022222222222222223,
+        "pre_existing_alarm_coverage_rate": 0.011111111111111112,
+        "false_alarm_episodes_per_shift_normal": null
+      },
+      "fault_free": {
+        "n_faulty": 0,
+        "n_normal": 210,
+        "event_recall_new_detection_only": null,
+        "pre_existing_alarm_coverage_rate": null,
+        "false_alarm_episodes_per_shift_normal": 0.05238095238095238
+      },
+      "attribution": {
+        "n_faulty": 30,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.0,
+        "pre_existing_alarm_coverage_rate": 0.0,
+        "false_alarm_episodes_per_shift_normal": null
+      },
+      "measurement": {
+        "n_faulty": 90,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.0,
+        "pre_existing_alarm_coverage_rate": 0.0,
+        "false_alarm_episodes_per_shift_normal": null
+      }
+    },
+    "corrected": {
+      "physical": {
+        "n_faulty": 90,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.5111111111111111,
+        "pre_existing_alarm_coverage_rate": 0.011111111111111112,
+        "false_alarm_episodes_per_shift_normal": null
+      },
+      "fault_free": {
+        "n_faulty": 0,
+        "n_normal": 210,
+        "event_recall_new_detection_only": null,
+        "pre_existing_alarm_coverage_rate": null,
+        "false_alarm_episodes_per_shift_normal": 0.05238095238095238
+      },
+      "attribution": {
+        "n_faulty": 30,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.0,
+        "pre_existing_alarm_coverage_rate": 0.0,
+        "false_alarm_episodes_per_shift_normal": null
+      },
+      "measurement": {
+        "n_faulty": 90,
+        "n_normal": 0,
+        "event_recall_new_detection_only": 0.0,
+        "pre_existing_alarm_coverage_rate": 0.0,
+        "false_alarm_episodes_per_shift_normal": null
+      }
+    }
+  }
+}

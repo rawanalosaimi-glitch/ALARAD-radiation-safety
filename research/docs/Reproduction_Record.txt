@@ -1,0 +1,6 @@
+Reproduction record
+Original archive manifest: 49/49 supplied hashes verified.
+Verification environment: Python 3.13.5; NumPy 2.3.5; Node v22.16.0.
+Executed tests: 23 Python unit tests and 3 JavaScript-Python equivalence tests, all passed.
+Supplemental statistical reanalysis: E2 original/corrected detections reconstructed as 2/210 and 46/210. E5 scored sample sizes and original MAEs reconstructed within 1e-10. Forecast coverage counts reconciled with all scored prediction counts.
+Original experiment output JSON preserved. Full new clean-environment eight-script rerun not claimed.

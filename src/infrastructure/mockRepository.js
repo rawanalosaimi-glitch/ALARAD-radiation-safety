@@ -294,7 +294,7 @@ export function getKnowledgeBase() {
     {
       keywords: ['dose limit', 'approach', 'limit', 'exceed', 'occupational dose', 'regulatory limit'],
       answer: 'The applicable occupational limit is 20 mSv per year, averaged over defined periods of 5 years, with no single year exceeding 50 mSv (ICRP Publication 103). When a projected or measured dose approaches this limit, ALARAD flags the reading through its risk-prediction model, sends a real-time alert to the staff member’s smartwatch, and escalates the case to the hospital dashboard. The event is checked against this limit before any escalation proceeds, and a Radiation Safety Officer reviews the case before further action is taken.',
-      source: 'NRRC — Compliance with Dose Limits', document: 'NRRC-R-01-SR02', page: 2,
+      source: 'NRRC-R-01, Radiation Safety — Art. 22 (occupational effective-dose limit)', document: 'NRRC-R-01 Art. 22; verification methodology per NRRC-R-01-SR02', page: 41,
       action: 'Review by Radiation Safety Officer',
       url: 'https://istitlaa.ncc.gov.sa/ar/energy/nrrc/compliancewithdoeslimits/Documents/Compliance%20with%20Dose%20Limits-NRRC-R-01-SR02.pdf',
     },
@@ -349,7 +349,7 @@ export function getPolicyMapping() {
     { node: 'C', comp: 'Mobile app & cloud platform — secure transmission', risk: 'Data interception / tampering', policy: 'NCA OTCC-1:2022', req: 'OT/IT cybersecurity controls', act: 'Encrypted transmission channel' },
     { node: 'PP', comp: 'Pre-processing — cleaning & structuring exposure, working, user & environmental data', risk: 'Data quality / bias before model input', policy: 'SDAIA/NDMO Standards', req: 'Data management standards', act: 'Validate & structure before model input' },
     { node: 'M', comp: 'Time-series forecasting, risk prediction, anomaly detection', risk: 'False negative / missed anomaly', policy: 'ICRP Publication 103', req: 'ICRP dose-limitation recommendations', act: 'Flag deviation, forecast next dose' },
-    { node: 'P', comp: 'Human-in-the-loop — outputs checked against dose limits', risk: 'Unreviewed high-risk escalation', policy: 'NRRC-R-01-SR02 / IAEA SSG-46', req: 'Compliance with dose limits', act: 'RSO review before escalation' },
+    { node: 'P', comp: 'Human-in-the-loop — outputs checked against dose limits', risk: 'Unreviewed high-risk escalation', policy: 'NRRC-R-01 Art. 22 (dose limits); SR02 (verification methodology) / IAEA SSG-46', req: 'Compliance with dose limits', act: 'RSO review before escalation' },
     { node: 'D', comp: 'Alert routing — smartwatch (individual) + dashboard (department)', risk: 'Delayed / missed delivery', policy: 'NCA OTCC-1:2022', req: 'Secure distribution across OT/IT', act: 'Dual-channel real-time delivery' },
     { node: 'SINK', comp: 'End-user alert (staff) & RSO / hospital administration dashboard', risk: 'Data reused outside safety purpose', policy: 'ITU AI-Ready Framework 2.0', req: 'Standardized AI-readiness governance', act: 'Purpose-limitation review for secondary use' },
   ];

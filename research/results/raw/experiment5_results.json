@@ -1,0 +1,137 @@
+{
+  "protocol": "Experiment 5 -- EMA alpha tuned on dev seeds 5000-5009, frozen, evaluated on confirmatory seeds 6000-6029",
+  "ema_alpha_tuning": {
+    "candidates": [
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "dev_horizon1_mae_by_alpha": {
+      "0.1": 1.517357818579071,
+      "0.2": 1.4417081866206696,
+      "0.3": 1.4437654196897405,
+      "0.5": 1.5066128060916366
+    },
+    "selected_alpha": 0.2
+  },
+  "horizons": {
+    "horizon_1": {
+      "current_linear": {
+        "n": 197197,
+        "mae": 1.7712208471388657,
+        "rmse": 3.711092002348414,
+        "skill_vs_persistence": 0.015849517622610554,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.03857202033814673,
+          -0.019242628415414447
+        ]
+      },
+      "persistence": {
+        "n": 197197,
+        "mae": 1.7997459523264865,
+        "rmse": 3.6353271505148856,
+        "skill_vs_persistence": 0.0,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": null
+      },
+      "moving_avg": {
+        "n": 197197,
+        "mae": 1.4462243101175574,
+        "rmse": 3.368961739675974,
+        "skill_vs_persistence": 0.19642863580381476,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.38263053124275964,
+          -0.3255605641262391
+        ]
+      },
+      "ema": {
+        "n": 197197,
+        "mae": 1.4384228234767227,
+        "rmse": 3.3780219367411335,
+        "skill_vs_persistence": 0.20076340684788896,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.3916457405017514,
+          -0.3338874050903577
+        ]
+      }
+    },
+    "horizon_2": {
+      "current_linear": {
+        "n": 196747,
+        "mae": 2.0166081846195296,
+        "rmse": 4.45615530187568,
+        "skill_vs_persistence": -0.1023966998509056,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          0.16888241079927613,
+          0.20859693599376591
+        ]
+      },
+      "persistence": {
+        "n": 196747,
+        "mae": 1.8292944680370207,
+        "rmse": 3.9428322175812474,
+        "skill_vs_persistence": 0.0,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": null
+      },
+      "moving_avg": {
+        "n": 196747,
+        "mae": 1.4740077059815027,
+        "rmse": 3.6292603314800815,
+        "skill_vs_persistence": 0.1942206507827956,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.38352861949395145,
+          -0.328281688350798
+        ]
+      },
+      "ema": {
+        "n": 196747,
+        "mae": 1.4677975848282017,
+        "rmse": 3.6415134433491536,
+        "skill_vs_persistence": 0.19761546843616384,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.38990374005029516,
+          -0.3328805165743942
+        ]
+      }
+    },
+    "horizon_3": {
+      "current_linear": {
+        "n": 196297,
+        "mae": 2.2838870776161238,
+        "rmse": 5.175533189925981,
+        "skill_vs_persistence": -0.2297672795423693,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          0.3919194929421806,
+          0.46627125042908446
+        ]
+      },
+      "persistence": {
+        "n": 196297,
+        "mae": 1.857170145611633,
+        "rmse": 4.148441152754041,
+        "skill_vs_persistence": 0.0,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": null
+      },
+      "moving_avg": {
+        "n": 196297,
+        "mae": 1.502958267125862,
+        "rmse": 3.8665987602873764,
+        "skill_vs_persistence": 0.19072667053298786,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.3797139189035508,
+          -0.3285887176134562
+        ]
+      },
+      "ema": {
+        "n": 196297,
+        "mae": 1.49579669569909,
+        "rmse": 3.8728195114334376,
+        "skill_vs_persistence": 0.19458284463943376,
+        "paired_mae_diff_vs_persistence_95ci_seed_clustered": [
+          -0.3887390549705136,
+          -0.33380214613810283
+        ]
+      }
+    }
+  }
+}

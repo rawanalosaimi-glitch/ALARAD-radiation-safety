@@ -1,0 +1,70 @@
+analysis,metric,value,n,interval_lower,interval_upper,interval_type
+E1A,projected_annual_median_msv,32.79204823674853,,,,projected median; no CI
+E1B,projected_annual_median_msv,11.52139459225719,,,,projected median; no CI
+E2,paired_overall_recall_difference_pp,20.9523809524,210,17.619047619,24.761904762,95% seed-clustered bootstrap
+E2,paired_physical_recall_difference_pp,48.888888889,90,41.11111111111111,57.77777777777777,post-hoc 95% seed-clustered bootstrap
+E2,original_recall,0.009523809523809525,210,0.002615614602923092,0.03405451880423435,95% Wilson
+E2,original_fa_episodes_per_normal_shift,0.05238095238095238,210,0.02857142857142857,0.0761904761904762,post-hoc 95% seed-clustered bootstrap
+E2,geometry_aware_recall,0.21904761904761905,210,0.16842960012903638,0.2797600879391412,95% Wilson
+E2,geometry_aware_fa_episodes_per_normal_shift,0.05238095238095238,210,0.02857142857142857,0.0761904761904762,post-hoc 95% seed-clustered bootstrap
+E3,physical_paired_error_diff_msv,0.11901838065854586,60,0.10268048687254805,0.13440447377407436,95% seed-clustered bootstrap
+E3,measurement_paired_error_diff_msv,0.08664483782646192,60,0.07535645774905605,0.09776002921098634,95% seed-clustered bootstrap
+E3,attribution_paired_error_diff_msv,0.08532964839021355,20,0.06314343373964103,0.11076602496101856,95% seed-clustered bootstrap
+E3,fault_free_paired_error_diff_msv,0.08679309561053188,140,0.07966683169707976,0.09405391615017045,95% seed-clustered bootstrap
+E4,frozen_detector_vs_frozen_sensor_recall,1.0,30,0.8864829086095221,1.0,95% Wilson
+E4,drift_detector_vs_sensor_drift_recall,0.0,30,0,0.113517091390478,95% Wilson
+E4,dropout_detector_vs_lost_connection_recall,1.0,30,0.8864829086095221,1.0,95% Wilson
+E4,frozen_stable_false_positive_proportion,0.3523809523809524,420,0.3082200563323177,0.39921771923352617,95% Wilson (descriptive)
+E5,h1_current_linear_mae,1.7712208471388657,197197,,,
+E5,h1_current_linear_rmse,3.711092002348414,197197,,,
+E5,h1_current_linear_skill_vs_persistence,0.015849517622610554,197197,,,
+E5,h1_current_linear_mae_difference,-0.028525105187620765,197197,-0.0425116129570591,-0.015530859569589222,post-hoc Bonferroni-adjusted 99.444%
+E5,h1_persistence_mae,1.7997459523264865,197197,,,
+E5,h1_persistence_rmse,3.6353271505148856,197197,,,
+E5,h1_persistence_skill_vs_persistence,0.0,197197,,,
+E5,h1_moving_avg_mae,1.4462243101175574,197197,,,
+E5,h1_moving_avg_rmse,3.368961739675974,197197,,,
+E5,h1_moving_avg_skill_vs_persistence,0.19642863580381476,197197,,,
+E5,h1_moving_avg_mae_difference,-0.3535216422089293,197197,-0.39498294049031984,-0.316011857402752,post-hoc Bonferroni-adjusted 99.444%
+E5,h1_ema_mae,1.4384228234767227,197197,,,
+E5,h1_ema_rmse,3.3780219367411335,197197,,,
+E5,h1_ema_skill_vs_persistence,0.20076340684788896,197197,,,
+E5,h1_ema_mae_difference,-0.3613231288497639,197197,-0.40558336206437745,-0.32143836090808214,post-hoc Bonferroni-adjusted 99.444%
+E5,h2_current_linear_mae,2.0166081846195296,196747,,,
+E5,h2_current_linear_rmse,4.45615530187568,196747,,,
+E5,h2_current_linear_skill_vs_persistence,-0.1023966998509056,196747,,,
+E5,h2_current_linear_mae_difference,0.18731371658250884,196747,0.1617150727043557,0.2168305171388436,post-hoc Bonferroni-adjusted 99.444%
+E5,h2_persistence_mae,1.8292944680370207,196747,,,
+E5,h2_persistence_rmse,3.9428322175812474,196747,,,
+E5,h2_persistence_skill_vs_persistence,0.0,196747,,,
+E5,h2_moving_avg_mae,1.4740077059815027,196747,,,
+E5,h2_moving_avg_rmse,3.6292603314800815,196747,,,
+E5,h2_moving_avg_skill_vs_persistence,0.1942206507827956,196747,,,
+E5,h2_moving_avg_mae_difference,-0.35528676205551807,196747,-0.39580293264137023,-0.3180863625909542,post-hoc Bonferroni-adjusted 99.444%
+E5,h2_ema_mae,1.4677975848282017,196747,,,
+E5,h2_ema_rmse,3.6415134433491536,196747,,,
+E5,h2_ema_skill_vs_persistence,0.19761546843616384,196747,,,
+E5,h2_ema_mae_difference,-0.36149688320881895,196747,-0.40311388463170195,-0.3221635233840738,post-hoc Bonferroni-adjusted 99.444%
+E5,h3_current_linear_mae,2.2838870776161238,196297,,,
+E5,h3_current_linear_rmse,5.175533189925981,196297,,,
+E5,h3_current_linear_skill_vs_persistence,-0.2297672795423693,196297,,,
+E5,h3_current_linear_mae_difference,0.42671693200449107,196297,0.3756326556746893,0.4852589160581853,post-hoc Bonferroni-adjusted 99.444%
+E5,h3_persistence_mae,1.857170145611633,196297,,,
+E5,h3_persistence_rmse,4.148441152754041,196297,,,
+E5,h3_persistence_skill_vs_persistence,0.0,196297,,,
+E5,h3_moving_avg_mae,1.502958267125862,196297,,,
+E5,h3_moving_avg_rmse,3.8665987602873764,196297,,,
+E5,h3_moving_avg_skill_vs_persistence,0.19072667053298786,196297,,,
+E5,h3_moving_avg_mae_difference,-0.35421187848577107,196297,-0.3913713352487533,-0.3187671986619608,post-hoc Bonferroni-adjusted 99.444%
+E5,h3_ema_mae,1.49579669569909,196297,,,
+E5,h3_ema_rmse,3.8728195114334376,196297,,,
+E5,h3_ema_skill_vs_persistence,0.19458284463943376,196297,,,
+E5,h3_ema_mae_difference,-0.36137344991254294,196297,-0.40022049379844976,-0.32348603542407484,post-hoc Bonferroni-adjusted 99.444%
+E6,original_6_entry_kb_overall_accuracy,0.6666666666666666,30,0.48779725813830266,0.807697044731538,95% Wilson
+E6,original_6_entry_kb_in_scope_accuracy,0.7,20,0.4810232237710206,0.854524726031006,95% Wilson
+E6,original_6_entry_kb_out_of_scope_accuracy,0.6,10,0.3126695474501864,0.8318224187964902,95% Wilson
+E6,corrected_7_entry_kb_overall_accuracy,0.6666666666666666,30,0.48779725813830266,0.807697044731538,95% Wilson
+E6,corrected_7_entry_kb_in_scope_accuracy,0.75,20,0.5312949900419365,0.888139947210597,95% Wilson
+E6,corrected_7_entry_kb_out_of_scope_accuracy,0.5,10,0.23658959361548731,0.7634104063845126,95% Wilson
+E7,zscore_recall,0.95625,160,,,descriptive
+E7,forecast_mae_h1,1.8558642892303032,160,,,descriptive

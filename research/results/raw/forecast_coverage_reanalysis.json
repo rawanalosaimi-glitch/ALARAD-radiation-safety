@@ -1,0 +1,32 @@
+{
+  "1": {
+    "eligible": 201180,
+    "issued": 197227,
+    "missing_current": 1703,
+    "insufficient_history": 2250,
+    "missing_target": 30,
+    "scored": 197197,
+    "issued_fraction": 0.9803509295158565,
+    "scored_fraction": 0.9802018093249826
+  },
+  "2": {
+    "eligible": 200760,
+    "issued": 196807,
+    "missing_current": 1703,
+    "insufficient_history": 2250,
+    "missing_target": 60,
+    "scored": 196747,
+    "issued_fraction": 0.9803098226738394,
+    "scored_fraction": 0.9800109583582387
+  },
+  "3": {
+    "eligible": 200340,
+    "issued": 196387,
+    "missing_current": 1703,
+    "insufficient_history": 2250,
+    "missing_target": 90,
+    "scored": 196297,
+    "issued_fraction": 0.9802685434760906,
+    "scored_fraction": 0.9798193071777977
+  }
+}

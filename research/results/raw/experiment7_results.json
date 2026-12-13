@@ -1,0 +1,106 @@
+{
+  "protocol": "Experiment 7 -- 16-corner 2^4 factorial, seeds 2000-2159 per Phase2_Frozen_Experimental_Protocol.md (already frozen, honored unchanged)",
+  "corner_results": {
+    "('lo', 'lo', 'lo', 'lo')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 1.732405994088261
+    },
+    "('lo', 'lo', 'lo', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 1.8816234786005694
+    },
+    "('lo', 'lo', 'hi', 'lo')": {
+      "zscore_recall": 0.9,
+      "forecast_mae_h1": 2.5171704658677942
+    },
+    "('lo', 'lo', 'hi', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 2.5925352215434185
+    },
+    "('lo', 'hi', 'lo', 'lo')": {
+      "zscore_recall": 0.8,
+      "forecast_mae_h1": 2.747590448306427
+    },
+    "('lo', 'hi', 'lo', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 3.0885155524083445
+    },
+    "('lo', 'hi', 'hi', 'lo')": {
+      "zscore_recall": 0.9,
+      "forecast_mae_h1": 4.243115234093338
+    },
+    "('lo', 'hi', 'hi', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 4.36262263936408
+    },
+    "('hi', 'lo', 'lo', 'lo')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 0.5325858508485664
+    },
+    "('hi', 'lo', 'lo', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 0.5058671989367638
+    },
+    "('hi', 'lo', 'hi', 'lo')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 0.7661292309630652
+    },
+    "('hi', 'lo', 'hi', 'hi')": {
+      "zscore_recall": 0.9,
+      "forecast_mae_h1": 0.7423293354802732
+    },
+    "('hi', 'hi', 'lo', 'lo')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 0.7996695931391563
+    },
+    "('hi', 'hi', 'lo', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 0.8300062657023882
+    },
+    "('hi', 'hi', 'hi', 'lo')": {
+      "zscore_recall": 0.8,
+      "forecast_mae_h1": 1.2015514588677993
+    },
+    "('hi', 'hi', 'hi', 'hi')": {
+      "zscore_recall": 1.0,
+      "forecast_mae_h1": 1.15011065947461
+    }
+  },
+  "grand_means": {
+    "zscore_recall": 0.95625,
+    "forecast_mae_h1": 1.8558642892303032
+  },
+  "main_effects": {
+    "zscore_recall": {
+      "distance": 0.012499999999999956,
+      "shielding": -0.03749999999999998,
+      "procedure_mix": -0.03749999999999998,
+      "missing_data": 0.0625
+    },
+    "forecast_mae_h1": {
+      "distance": -2.079666180107451,
+      "shielding": 0.8940668843784292,
+      "procedure_mix": 0.6821624829529875,
+      "missing_data": 0.07667400941700508
+    }
+  },
+  "first_order_interactions": {
+    "zscore_recall": {
+      "distance_x_shielding": 0.012499999999999956,
+      "distance_x_procedure_mix": -0.03749999999999998,
+      "distance_x_missing_data": -0.03749999999999998,
+      "shielding_x_procedure_mix": 0.012500000000000067,
+      "shielding_x_missing_data": 0.0625,
+      "procedure_mix_x_missing_data": 0.012500000000000011
+    },
+    "forecast_mae_h1": {
+      "distance_x_shielding": -0.5354602941396075,
+      "distance_x_procedure_mix": -0.3841645389132695,
+      "distance_x_missing_data": -0.09457967797314293,
+      "shielding_x_procedure_mix": 0.19074205010789014,
+      "shielding_x_missing_data": 0.03315808621867011,
+      "procedure_mix_x_missing_data": -0.046766142899408836
+    }
+  },
+  "note": "ALL main effects and ALL first-order interactions are reported, not only those exceeding a threshold."
+}

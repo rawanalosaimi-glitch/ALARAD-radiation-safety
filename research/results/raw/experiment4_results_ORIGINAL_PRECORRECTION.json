@@ -1,0 +1,70 @@
+{
+  "protocol": "Experiment 4 -- thresholds tuned on dev seeds 5000-5009, frozen, evaluated on confirmatory seeds 6000-6029",
+  "threshold_tuning": {
+    "frozen_detector_window_n": {
+      "selected": 10,
+      "dev_stats": {
+        "utility": 0.775,
+        "recall": 1.0,
+        "fp_rate": 0.225
+      },
+      "candidates_swept": [
+        2,
+        3,
+        5,
+        10
+      ]
+    },
+    "drift_detector_window_m": {
+      "selected": 10,
+      "dev_stats": {
+        "utility": 0.0,
+        "recall": 0.0,
+        "fp_rate": 0.0
+      },
+      "candidates_swept": [
+        2,
+        3,
+        5,
+        10
+      ]
+    }
+  },
+  "confirmatory_results": {
+    "frozen_detector_vs_frozen_sensor": {
+      "target_fault": "frozen_sensor",
+      "n_faulty": 90,
+      "n_normal": 330,
+      "event_recall_new_detection_only": 0.3333333333333333,
+      "mean_detection_delay_min": 8.833333333333334,
+      "false_alarm_episodes_per_shift_normal": 0.08787878787878788,
+      "mean_alarm_duration_min": 19.18918918918919
+    },
+    "drift_detector_vs_sensor_drift": {
+      "target_fault": "sensor_drift",
+      "n_faulty": 90,
+      "n_normal": 330,
+      "event_recall_new_detection_only": 0.0,
+      "mean_detection_delay_min": null,
+      "false_alarm_episodes_per_shift_normal": 0.0,
+      "mean_alarm_duration_min": null
+    },
+    "dropout_detector_vs_lost_connection": {
+      "target_fault": "lost_connection",
+      "n_faulty": 90,
+      "n_normal": 330,
+      "event_recall_new_detection_only": 0.3333333333333333,
+      "mean_detection_delay_min": 0.0,
+      "false_alarm_episodes_per_shift_normal": 0.0,
+      "mean_alarm_duration_min": 60.03333333333333
+    }
+  },
+  "legitimate_stable_reading_false_positive_check": {
+    "n_shifts_tested": 420,
+    "frozen_detector_false_positive_rate": 0.3523809523809524,
+    "drift_detector_false_positive_rate": 0.0
+  },
+  "quantization_step_usv_h": 0.5,
+  "justification_of_targets": "No external operational-tolerance source was identified for a specific target recall/false-alarm rate for these detectors in this round; results are reported descriptively rather than against an asserted target, per the instruction not to assert self-evidently correct numeric targets without support.",
+  "disclaimer": "Characterizes synthetic-fault detectability only; not a claim about real hardware reliability."
+}

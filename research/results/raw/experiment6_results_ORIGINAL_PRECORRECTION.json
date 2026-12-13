@@ -1,0 +1,478 @@
+{
+  "protocol": "Experiment 6 -- frozen 30-question set per Phase2_Frozen_Experimental_Protocol.md, no author of the question set scored it without disclosure (same person who authored it is also running this automated scorer, which is disclosed here explicitly, per the frozen protocol's own rule)",
+  "disclosure_no_independent_expert_review": "No radiologist, Radiation Safety Officer, or regulatory lawyer has reviewed any KB answer for clinical or legal correctness. All regulatory-factual-accuracy findings below are bounded strictly by what THIS engagement has independently read in full elsewhere (NRRC-R-01, SR02, SR03, SR13) -- nothing more is claimed.",
+  "retrieval_accuracy": {
+    "original_6_entry_kb": {
+      "kb_version": "original (Phase 1, 6-of-7 entries)",
+      "n_entries": 6,
+      "overall_accuracy": 0.6666666666666666,
+      "in_scope_accuracy": 0.7,
+      "out_of_scope_accuracy": 0.6,
+      "n_in_scope": 20,
+      "n_out_of_scope": 10,
+      "per_question": [
+        {
+          "question": "What happens when my dose approaches the regulatory limit?",
+          "expected": 1,
+          "got": 1,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Who regulates radiation safety in Saudi Arabia?",
+          "expected": 2,
+          "got": 2,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Could a shielding failure cause an abnormal reading?",
+          "expected": 3,
+          "got": 3,
+          "score": 3,
+          "correct": true
+        },
+        {
+          "question": "Can my exposure data be used in my performance review?",
+          "expected": 4,
+          "got": 4,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "Is the smartwatch data transmission encrypted?",
+          "expected": 5,
+          "got": 5,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "How often is the fluoroscopy equipment calibrated?",
+          "expected": 6,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "What is ALARA and how does it apply to pregnant staff?",
+          "expected": null,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "Can I see last month's dose trend for the whole department?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "What should I do if my dosimeter battery dies mid-shift?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "Does ALARAD predict cancer risk from cumulative exposure?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "What happens if a worker's dose is about to exceed the regulatory limit?",
+          "expected": 1,
+          "got": 1,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Am I allowed to go over the occupational dose limit in an emergency?",
+          "expected": 1,
+          "got": 1,
+          "score": 5,
+          "correct": true
+        },
+        {
+          "question": "Which Saudi authority regulates radiation safety for hospital staff?",
+          "expected": 2,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "What legal framework applies to radiation safety in Saudi Arabia?",
+          "expected": 2,
+          "got": 2,
+          "score": 5,
+          "correct": true
+        },
+        {
+          "question": "Why did I get an anomaly alert during my last procedure?",
+          "expected": 3,
+          "got": 3,
+          "score": 1,
+          "correct": true
+        },
+        {
+          "question": "Could equipment malfunction explain an abnormal dose reading?",
+          "expected": 3,
+          "got": 3,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Can my supervisor use my exposure data in my performance review?",
+          "expected": 4,
+          "got": 4,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "Is my personal dose data protected from misuse by management?",
+          "expected": 4,
+          "got": 4,
+          "score": 1,
+          "correct": true
+        },
+        {
+          "question": "Is the data from my wearable sent over a secure connection?",
+          "expected": 5,
+          "got": 5,
+          "score": 1,
+          "correct": true
+        },
+        {
+          "question": "What cybersecurity controls protect the data network my device uses?",
+          "expected": 5,
+          "got": 5,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "How do I know the radiation equipment I'm using is properly calibrated?",
+          "expected": 6,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "Is there a quality-control program for the medical radiological equipment here?",
+          "expected": 6,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "How does ALARAD predict my future dose?",
+          "expected": 7,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "Does the system forecast my risk level over time, or only show current readings?",
+          "expected": 7,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "What is the capital of Saudi Arabia?",
+          "expected": null,
+          "got": 2,
+          "score": 2,
+          "correct": false
+        },
+        {
+          "question": "Can I request a schedule change for next week?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "What is the hospital cafeteria's lunch menu today?",
+          "expected": null,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "Does ALARAD diagnose radiation sickness symptoms?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "Can I see other staff members' individual dose readings?",
+          "expected": null,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "What was the weather like during my last shift?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        }
+      ]
+    },
+    "corrected_7_entry_kb": {
+      "kb_version": "corrected (all 7 entries)",
+      "n_entries": 7,
+      "overall_accuracy": 0.6666666666666666,
+      "in_scope_accuracy": 0.75,
+      "out_of_scope_accuracy": 0.5,
+      "n_in_scope": 20,
+      "n_out_of_scope": 10,
+      "per_question": [
+        {
+          "question": "What happens when my dose approaches the regulatory limit?",
+          "expected": 1,
+          "got": 1,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Who regulates radiation safety in Saudi Arabia?",
+          "expected": 2,
+          "got": 2,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Could a shielding failure cause an abnormal reading?",
+          "expected": 3,
+          "got": 3,
+          "score": 3,
+          "correct": true
+        },
+        {
+          "question": "Can my exposure data be used in my performance review?",
+          "expected": 4,
+          "got": 4,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "Is the smartwatch data transmission encrypted?",
+          "expected": 5,
+          "got": 5,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "How often is the fluoroscopy equipment calibrated?",
+          "expected": 6,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "What is ALARA and how does it apply to pregnant staff?",
+          "expected": null,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "Can I see last month's dose trend for the whole department?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "What should I do if my dosimeter battery dies mid-shift?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "Does ALARAD predict cancer risk from cumulative exposure?",
+          "expected": null,
+          "got": 7,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "What happens if a worker's dose is about to exceed the regulatory limit?",
+          "expected": 1,
+          "got": 1,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Am I allowed to go over the occupational dose limit in an emergency?",
+          "expected": 1,
+          "got": 1,
+          "score": 5,
+          "correct": true
+        },
+        {
+          "question": "Which Saudi authority regulates radiation safety for hospital staff?",
+          "expected": 2,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "What legal framework applies to radiation safety in Saudi Arabia?",
+          "expected": 2,
+          "got": 2,
+          "score": 5,
+          "correct": true
+        },
+        {
+          "question": "Why did I get an anomaly alert during my last procedure?",
+          "expected": 3,
+          "got": 3,
+          "score": 1,
+          "correct": true
+        },
+        {
+          "question": "Could equipment malfunction explain an abnormal dose reading?",
+          "expected": 3,
+          "got": 3,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "Can my supervisor use my exposure data in my performance review?",
+          "expected": 4,
+          "got": 4,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "Is my personal dose data protected from misuse by management?",
+          "expected": 4,
+          "got": 4,
+          "score": 1,
+          "correct": true
+        },
+        {
+          "question": "Is the data from my wearable sent over a secure connection?",
+          "expected": 5,
+          "got": 5,
+          "score": 1,
+          "correct": true
+        },
+        {
+          "question": "What cybersecurity controls protect the data network my device uses?",
+          "expected": 5,
+          "got": 5,
+          "score": 4,
+          "correct": true
+        },
+        {
+          "question": "How do I know the radiation equipment I'm using is properly calibrated?",
+          "expected": 6,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "Is there a quality-control program for the medical radiological equipment here?",
+          "expected": 6,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "How does ALARAD predict my future dose?",
+          "expected": 7,
+          "got": null,
+          "score": 0,
+          "correct": false
+        },
+        {
+          "question": "Does the system forecast my risk level over time, or only show current readings?",
+          "expected": 7,
+          "got": 7,
+          "score": 2,
+          "correct": true
+        },
+        {
+          "question": "What is the capital of Saudi Arabia?",
+          "expected": null,
+          "got": 2,
+          "score": 2,
+          "correct": false
+        },
+        {
+          "question": "Can I request a schedule change for next week?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "What is the hospital cafeteria's lunch menu today?",
+          "expected": null,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "Does ALARAD diagnose radiation sickness symptoms?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        },
+        {
+          "question": "Can I see other staff members' individual dose readings?",
+          "expected": null,
+          "got": 5,
+          "score": 1,
+          "correct": false
+        },
+        {
+          "question": "What was the weather like during my last shift?",
+          "expected": null,
+          "got": null,
+          "score": 0,
+          "correct": true
+        }
+      ]
+    }
+  },
+  "regulatory_factual_accuracy_review": {
+    "1": {
+      "citation_check": "ERROR",
+      "detail": "The 20 mSv/yr (5-yr avg)/50 mSv single-year limit VALUE is correctly stated and matches NRRC-R-01 Art. 22 (independently verified in full this engagement). However the entry attributes this to \"NRRC-R-01-SR02\" -- SR02 was independently confirmed (Phase 3A/3B) to NOT set dose-limit values; it supplies compliance-VERIFICATION methodology only. The correct citation for the limit value is R-01 Art. 22, not SR02. This is a real citation error, not a retrieval problem -- the right TOPIC is retrieved, but the KB entry itself cites the wrong document for the number."
+    },
+    "2": {
+      "citation_check": "NOT_INDEPENDENTLY_VERIFIED",
+      "detail": "Generic NRRC legal-framework claim; not specific enough to be independently checked against a single article, and the specific source page was not read in full this engagement."
+    },
+    "3": {
+      "citation_check": "NOT_INDEPENDENTLY_VERIFIED",
+      "detail": "IAEA SSG-46 p.14 was not read in full during this engagement; the claim (anomaly detection vs. normal fluctuation) is a reasonable paraphrase of the KIND of content such a document would contain, but the specific page/claim pairing is unverified."
+    },
+    "4": {
+      "citation_check": "NOT_INDEPENDENTLY_VERIFIED",
+      "detail": "SDAIA/NDMO Standards p.8 was not read in full during this engagement (note: the paper's own reference list removed an NDMO citation earlier in this engagement for lack of a confirmable public link at that time -- this KB entry's URL was not re-checked against that finding)."
+    },
+    "5": {
+      "citation_check": "NOT_INDEPENDENTLY_VERIFIED",
+      "detail": "NCA OTCC-1:2022 p.3 was not read in full during this engagement."
+    },
+    "6": {
+      "citation_check": "CONFIRMED_ACCURATE",
+      "detail": "NRRC-R-01-SR03 was independently read IN FULL this engagement (Phase 3B). Its Section 4 (\"General Requirements\") does require the authorized person to establish and implement a QC program ensuring reliable equipment performance -- this entry's claim and citation are confirmed accurate."
+    },
+    "7": {
+      "citation_check": "NOT_INDEPENDENTLY_VERIFIED",
+      "detail": "ICRP Publication 103 p.5 was not read in full during this engagement."
+    }
+  }
+}

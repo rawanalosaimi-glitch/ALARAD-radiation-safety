@@ -1,0 +1,3 @@
+Historical reference corpus: ALARAD_Knowledge_Base.csv
+SHA-256: e60967ac432a040be9b4f50f571e51d43f0c5fb64fd92eeae715be8ac05daf10
+The broader 2,818-row corpus was not evaluated in E6 and is not required by the experimental scripts. The seven evaluated entries are preserved in evaluated_js_source and experiment6_kb_validation.py. The historical corpus is retained separately to avoid unnecessary redistribution of third-party text.

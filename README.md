@@ -101,3 +101,22 @@ Radiation dose · Heart rate · Respiratory rate · Location (indoor GPS) · Wor
 all tagged with the wearer's Employee ID and bound to a specific device
 (see the **Wearable & Rotation** page for the Employee ID ↔ device binding table and
 the staff-rotation handoff log).
+
+## Research evaluation
+
+This repository also includes an independent, synthetic-data research evaluation of
+this application's detection, forecasting, and knowledge-retrieval logic, prepared
+for scientific peer review. The evaluation reads this application's source code
+(`src/domain/riskEngine.js`, `src/domain/knowledgeEngine.js`,
+`src/infrastructure/mockRepository.js`) without modifying its algorithms, except for
+two corrected regulatory-citation strings in `mockRepository.js` (a dose-limit value
+previously misattributed to a compliance-verification-methodology document; see the
+research changelog).
+
+See [`research/README.md`](research/README.md) for the full manuscript, experimental
+protocols, parameters, results, and reproduction instructions.
+
+**This application and its evaluation remain research-stage.** ALARAD is a rule-based
+and statistical prototype evaluated entirely on synthetic data. No part of this
+repository constitutes clinical validation, operational readiness, or regulatory
+compliance.
